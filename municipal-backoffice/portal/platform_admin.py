@@ -7,6 +7,9 @@ from django_otp.admin import OTPAdminSite, OTPAdminAuthenticationForm
 from .models import Municipality, MunicipalityDomain, StaffProfile, AuditEvent
 from .rich_text import RichTextFormField, RichTextWidget
 from .navigation import ensure_default_navigation
+from .admin import StaffUserAdmin
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 
 class PlatformLoginForm(OTPAdminAuthenticationForm):
     def confirm_login_allowed(self, user):
@@ -29,6 +32,20 @@ class NoDeleteAdmin(admin.ModelAdmin):
         return False
     def log_change_event(self, request, municipality, action, ref):
         AuditEvent.objects.create(municipality=municipality, actor=request.user, action=action, object_ref=str(ref))
+
+
+platform_site.register(get_user_model(), StaffUserAdmin)
+
+
+@admin.register(Group, site=platform_site)
+class GroupAdmin(NoDeleteAdmin):
+    list_display = ("name", "permission_count")
+    search_fields = ("name",)
+    filter_horizontal = ("permissions",)
+    fieldsets = (("Rôle", {"fields": ("name", "permissions")}),)
+    @admin.display(description="Permissions")
+    def permission_count(self, obj):
+        return obj.permissions.count()
 
 @admin.register(Municipality, site=platform_site)
 class MunicipalityAdmin(NoDeleteAdmin):

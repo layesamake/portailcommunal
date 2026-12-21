@@ -7,13 +7,24 @@ from django.utils import timezone
 from django.urls import reverse
 from urllib.parse import urlencode
 from django_otp.admin import OTPAdminSite
+from django.contrib.auth import get_user_model
+from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.forms import UserCreationForm, AdminPasswordChangeForm
+from django.contrib.auth.models import Group
+from .auth import MunicipalAuthenticationForm, requires_otp
 from .models import Municipality, MunicipalityDomain, StaffProfile, Content, CitizenCase, AuditEvent, NavigationItem, Section, ContentKind, KIND_SECTION
 from .record_models import DETAIL_MODELS, ServiceDetails
 from .rich_text import RichTextFormField, RichTextWidget
 
 class MunicipalAdminSite(OTPAdminSite):
+    login_form = MunicipalAuthenticationForm
     index_template = "admin/municipal_index.html"
     site_url = None
+
+    def has_permission(self, request):
+        if not super(OTPAdminSite, self).has_permission(request):
+            return False
+        return not requires_otp(request.user) or request.user.is_verified()
 
     def each_context(self, request):
         context = super().each_context(request)
@@ -167,6 +178,90 @@ class NavigationAdmin(ScopedAdmin):
             obj.municipality_id = municipality_id(request.user)
         super().save_model(request, obj, form, change)
         record(request.user, obj.municipality_id, "navigation.update" if change else "navigation.create", obj.pk)
+
+
+class StaffUserForm(forms.ModelForm):
+    password1 = forms.CharField(label="Mot de passe", widget=forms.PasswordInput, required=False)
+    password2 = forms.CharField(label="Confirmation", widget=forms.PasswordInput, required=False)
+    municipality = forms.ModelChoiceField(label="Commune", queryset=Municipality.objects.filter(active=True), required=False)
+    groups = forms.ModelMultipleChoiceField(label="Rôles et permissions", queryset=Group.objects.all(), required=False)
+
+    class Meta:
+        model = get_user_model()
+        fields = ("username", "email", "first_name", "last_name", "is_active", "is_staff", "municipality", "groups")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.fields["municipality"].initial = StaffProfile.objects.filter(user=self.instance).values_list("municipality_id", flat=True).first()
+            self.fields["groups"].initial = self.instance.groups.all()
+
+    def clean(self):
+        data = super().clean()
+        if data.get("password1") != data.get("password2"):
+            self.add_error("password2", "Les mots de passe diffèrent.")
+        if not self.instance.pk and not data.get("password1"):
+            self.add_error("password1", "Le mot de passe est requis à la création.")
+        return data
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        if self.cleaned_data.get("password1"):
+            user.set_password(self.cleaned_data["password1"])
+        user.is_superuser = False
+        if commit:
+            user.save()
+            user.groups.set(self.cleaned_data.get("groups", []))
+            municipality = self.cleaned_data.get("municipality")
+            if municipality:
+                StaffProfile.objects.update_or_create(user=user, defaults={"municipality": municipality})
+        return user
+
+    def save_m2m(self):
+        self.instance.groups.set(self.cleaned_data.get("groups", []))
+        municipality = self.cleaned_data.get("municipality")
+        if municipality:
+            StaffProfile.objects.update_or_create(user=self.instance, defaults={"municipality": municipality})
+
+
+class StaffUserAdmin(admin.ModelAdmin):
+    form = StaffUserForm
+    add_form = StaffUserForm
+    list_display = ("username", "email", "staff_municipality", "is_active", "role_names")
+    list_filter = ("is_active", "groups")
+    search_fields = ("username", "email", "first_name", "last_name")
+    exclude = ("password", "last_login", "date_joined", "is_superuser", "user_permissions")
+    fieldsets = (("Compte", {"fields": ("username", "password1", "password2", "email", "first_name", "last_name", "is_active", "is_staff", "municipality", "groups")}),)
+    add_fieldsets = fieldsets
+    def staff_municipality(self, obj):
+        return StaffProfile.objects.filter(user=obj).values_list("municipality__name", flat=True).first() or "—"
+    staff_municipality.short_description = "Commune"
+    def role_names(self, obj):
+        return ", ".join(obj.groups.values_list("name", flat=True)) or "Aucun rôle"
+    role_names.short_description = "Rôles"
+    def get_queryset(self, request):
+        qs = super().get_queryset(request).filter(is_superuser=False)
+        if not request.user.is_superuser:
+            qs = qs.filter(staffprofile__municipality_id=municipality_id(request.user))
+        return qs
+    def has_module_permission(self, request):
+        return request.user.is_superuser or requires_otp(request.user)
+    def has_add_permission(self, request):
+        return self.has_module_permission(request)
+    def has_change_permission(self, request, obj=None):
+        return self.has_module_permission(request)
+    def save_model(self, request, obj, form, change):
+        user = form.save()
+        if user.pk != obj.pk:
+            obj.pk = user.pk
+        municipality = StaffProfile.objects.filter(user=user).values_list("municipality_id", flat=True).first()
+        if municipality:
+            record(request.user, municipality, "staff.update" if change else "staff.create", user.pk)
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+site.register(get_user_model(), StaffUserAdmin)
 
 class DetailsInline(admin.StackedInline):
     extra = 1

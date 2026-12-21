@@ -8,6 +8,9 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 from portal.models import Municipality, StaffProfile, AuditEvent
 
 ROLES = {
+    "Administrateur communal": ["view_content", "add_content", "change_content", "review_content",
+        "publish_content", "view_citizencase", "change_citizencase", "view_navigationitem",
+        "add_navigationitem", "change_navigationitem", "view_mediaasset", "add_mediaasset"],
     "Rédacteur": ["view_content", "add_content", "change_content", "review_content"],
     "Validateur": ["view_content", "publish_content"],
     "Agent de dossiers": ["view_citizencase", "change_citizencase"],

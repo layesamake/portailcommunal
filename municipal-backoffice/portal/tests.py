@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import Permission, Group
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -45,11 +45,38 @@ class MunicipalSecurityTests(TestCase):
         session.save()
         return client
 
+    @override_settings(PRODUCTION=False, SECURE_SSL_REDIRECT=False)
     def test_admin_requires_otp(self):
+        self.client.force_login(self.validator)
+        self.assertEqual(self.client.get("/admin/").status_code, 200)
+        administrator, _ = Group.objects.get_or_create(name="Administrateur communal")
+        self.validator.groups.add(administrator)
+        self.client.logout()
         self.client.force_login(self.validator)
         self.assertEqual(self.client.get("/admin/").status_code, 302)
         client = self.verified_client(self.validator, self.device)
         self.assertEqual(client.get("/admin/").status_code, 200)
+
+    @override_settings(PRODUCTION=False, SECURE_SSL_REDIRECT=False)
+    def test_user_management_scopes_agents_and_roles(self):
+        permissions = Permission.objects.filter(content_type__app_label="portal",
+            codename__in=["view_content", "add_content", "change_content"])
+        administrator = Group.objects.create(name="Administrateur communal")
+        administrator.permissions.set(permissions)
+        self.validator.groups.add(administrator)
+        client = self.verified_client(self.validator, self.device)
+        response = client.get("/admin/auth/user/")
+        self.assertEqual(response.status_code, 200)
+        response = client.post("/admin/auth/user/add/", {
+            "username": "agent-nouveau", "email": "agent@example.org", "password1": "MotDePasseSolide!234",
+            "password2": "MotDePasseSolide!234", "is_active": "on", "is_staff": "on",
+            "municipality": self.a.pk, "groups": [administrator.pk]})
+        self.assertEqual(response.status_code, 302)
+        agent = get_user_model().objects.get(username="agent-nouveau")
+        self.assertEqual(StaffProfile.objects.get(user=agent).municipality_id, self.a.pk)
+        self.assertTrue(agent.groups.filter(name="Administrateur communal").exists())
+        self.assertContains(client.get("/admin/auth/user/"), "agent-nouveau")
+        self.assertNotContains(client.get("/admin/auth/user/"), "autre")
 
     def test_french_section_dashboard(self):
         client = self.verified_client(self.editor, TOTPDevice.objects.create(user=self.editor, confirmed=True))

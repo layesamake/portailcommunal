@@ -13,6 +13,7 @@ from django.views.decorators.http import require_GET, require_POST
 from .models import AuditEvent, Content, MediaAsset, Municipality, StaffProfile
 from .record_models import DETAIL_MODELS
 from .security import limited
+from .auth import requires_otp
 
 MAX_FILE_SIZE = 5 * 1024 * 1024
 MAX_PIXELS = 12_000_000
@@ -22,7 +23,7 @@ Image.MAX_IMAGE_PIXELS = MAX_PIXELS
 def _staff_scope(request):
     if not request.user.is_authenticated or not request.user.is_active or not request.user.is_staff:
         return None
-    if not callable(getattr(request.user, "is_verified", None)) or not request.user.is_verified():
+    if requires_otp(request.user) and (not callable(getattr(request.user, "is_verified", None)) or not request.user.is_verified()):
         return None
     if not (request.user.has_perm("portal.add_content") or request.user.has_perm("portal.change_content")):
         return None
@@ -131,7 +132,7 @@ def media_file(request, asset_id):
     if not asset:
         raise Http404
     admin_view = (_allowed_host(request) and request.user.is_authenticated and request.user.is_staff and request.user.is_active
-                  and callable(getattr(request.user, "is_verified", None)) and request.user.is_verified()
+                  and (not requires_otp(request.user) or (callable(getattr(request.user, "is_verified", None)) and request.user.is_verified()))
                   and (request.user.is_superuser or
                        (StaffProfile.objects.filter(user=request.user, municipality=asset.municipality).exists()
                         and request.user.has_perm("portal.view_content"))))

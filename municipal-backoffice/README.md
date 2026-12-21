@@ -4,7 +4,7 @@ Service indépendant du CMS WordPress .com. Il fournit une administration Django
 
 ## Super administration
 
-La console centrale se trouve sous `/plateforme/` sur le domaine d’administration. Elle exige un super administrateur avec TOTP. Elle gère les communes, leurs domaines et leurs paramètres visuels, ainsi que la consultation des agents et du journal.
+La console centrale se trouve sous `/plateforme/` sur le domaine d’administration. Elle exige un super administrateur avec TOTP. Elle gère les communes, leurs domaines, les utilisateurs, les groupes de permissions et leurs paramètres visuels, ainsi que le journal.
 
 Sur un terminal privé du serveur, réserver un compte sans accès avec `python manage.py enroll_platform_admin LOGIN EMAIL --reserve`, puis l’activer avec la même commande et `--activate-reserved`. L’activation demande un mot de passe et affiche le secret TOTP à importer dans une application d’authentification. Garder ce secret hors des journaux.
 
@@ -31,6 +31,8 @@ Le rédacteur crée un brouillon. Un agent ayant le droit de publication peut le
 Dans les champs de texte enrichi, le bouton Image ouvre la médiathèque de la commune. Les agents peuvent ajouter des fichiers JPEG, PNG ou WebP de 5 Mo maximum. Le serveur les vérifie, retire les métadonnées et les convertit en WebP. Une image de brouillon est accessible aux agents autorisés ; elle devient publique lorsqu’un contenu publié de la même commune la référence. Les vidéos restent insérées par lien YouTube ou Vimeo. Le volume Docker `mediafiles` doit être sauvegardé avec la base de données.
 
 Les contenus publiés apparaissent immédiatement dans `/publications/`. Le registre public affiche les six rubriques, permet de rechercher sans tenir compte des accents dans les titres, résumés et textes, et répartit les résultats sur plusieurs pages. Chaque fiche possède sa page détaillée. Les résultats restent limités à la commune du domaine visité.
+
+La double authentification est obligatoire pour le super administrateur et le groupe `Administrateur communal`. Les agents ordinaires utilisent leur mot de passe et restent limités par leurs permissions. Créez un administrateur communal avec `enroll_staff --role "Administrateur communal"` afin de générer son secret TOTP dans un terminal privé.
 
 La rubrique **Navigation** de `/admin/` permet de modifier le menu public de chaque commune : libellé, chemin interne, ordre, visibilité et présentation en bouton. Les changements sont journalisés. Les comptes habilités peuvent utiliser le rôle `Gestionnaire de navigation` ; le super administrateur y accède également. Le portail charge les liens visibles depuis `/publications/navigation/` et conserve son menu initial si le service est indisponible. Les destinations externes et les chemins vers l’administration sont refusés.
 

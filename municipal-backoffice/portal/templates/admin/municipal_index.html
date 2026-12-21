@@ -33,6 +33,12 @@
     <a class="municipal-button municipal-button-light" href="{{ municipal_navigation_url }}">Gérer le menu <span aria-hidden="true">↗</span></a>
   </section>
   {% endif %}
+  {% if user.is_staff %}
+  <section class="municipal-section-panel" aria-labelledby="users-heading">
+    <div class="municipal-section-heading"><h2 id="users-heading">Utilisateurs et permissions</h2><p>Gérez les agents de votre commune et leurs rôles d’accès.</p></div>
+    {% for model in municipal_registers %}{% if model.object_name == 'User' %}<a class="municipal-button municipal-button-light" href="{{ model.admin_url }}">Gérer les utilisateurs <span aria-hidden="true">↗</span></a>{% endif %}{% endfor %}
+  </section>
+  {% endif %}
   {% if content_listing %}
   <section class="municipal-recent" aria-labelledby="recent-heading">
     <div class="municipal-section-heading"><h2 id="recent-heading">Dernières modifications</h2><a href="{{ content_listing }}">Voir le registre complet</a></div>
