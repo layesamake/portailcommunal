@@ -23,7 +23,7 @@ server {
         alias /srv/static/;
         add_header X-Content-Type-Options nosniff always;
     }
-    location ~ ^/(admin/login|citoyen/connexion|citoyen/inscription)/ {
+    location ~ ^/(admin/login|plateforme/login|citoyen/connexion|citoyen/inscription)/ {
         limit_req zone=login burst=5 nodelay;
         limit_req zone=per_ip burst=30 nodelay;
         limit_req zone=global_limit burst=100 nodelay;
