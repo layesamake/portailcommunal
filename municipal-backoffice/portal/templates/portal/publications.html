@@ -1,12 +1,12 @@
-{% extends "portal/base.html" %}
+{% extends "portal/publications_base.html" %}
 {% block title %}Publications municipales{% endblock %}
-{% block content %}
-<p><a href="https://communekafountine.sn/">Accueil du portail</a></p>
-{% for section in sections %}
-<section><h2>{{ section.label }}</h2><ul>
-{% for item in section.items %}
-<li><a href="{% url 'publication-detail' item.section item.slug %}">{{ item.title }}</a> — {{ item.summary }}</li>
-{% empty %}<li>Aucune publication pour le moment.</li>{% endfor %}
-</ul></section>
-{% endfor %}
+{% block main %}
+<section class="hero"><div class="wrap"><div class="breadcrumb"><a href="/">Accueil</a> / Publications</div><h1>Publications municipales</h1><p>Retrouvez les informations officielles, les démarches et les projets publiés par la commune de {{ municipality.name }}.</p></div></section>
+<div class="wrap main">
+  <nav aria-label="Rubriques municipales"><ul class="section-tabs"><li><a href="{% url 'publication-list' %}"{% if not selected_section %} aria-current="page"{% endif %}>Toutes les rubriques <small>{{ total }}</small></a></li>{% for section in sections %}<li><a href="?rubrique={{ section.key }}"{% if section.active %} aria-current="page"{% endif %}>{{ section.label }} <small>{{ section.count }}</small></a></li>{% endfor %}</ul></nav>
+  <form class="finder" action="{% url 'publication-list' %}" method="get" role="search">{% if selected_section %}<input type="hidden" name="rubrique" value="{{ selected_section }}">{% endif %}<label for="publication-search">Rechercher une publication<input id="publication-search" name="q" type="search" value="{{ query }}" maxlength="100" placeholder="Titre, service, démarche ou projet"></label><button type="submit">Rechercher</button></form>
+  <div class="result-head"><h2>{% if selected_section %}{% for section in sections %}{% if section.active %}{{ section.label }}{% endif %}{% endfor %}{% else %}Toutes les publications{% endif %}</h2><p>{{ page.paginator.count }} résultat{{ page.paginator.count|pluralize }}</p></div>
+  {% if page.object_list %}<ol class="publication-list">{% for item in page %}<li><a class="publication-row" href="{% url 'publication-detail' item.section item.slug %}"><span class="pub-meta"><strong>{{ item.get_kind_display }}</strong><time datetime="{{ item.published_at|date:'c' }}">{{ item.published_at|date:"d/m/Y" }}</time></span><span class="pub-copy"><strong>{{ item.title }}</strong>{% if item.summary %}<span>{{ item.summary|truncatechars:180 }}</span>{% endif %}</span><span class="pub-arrow" aria-hidden="true">↗</span></a></li>{% endfor %}</ol>{% else %}<div class="empty"><h2>Aucune publication trouvée</h2><p>{% if query %}Essayez un autre mot ou choisissez une autre rubrique.{% else %}Les contenus de cette rubrique apparaîtront ici après leur publication.{% endif %}</p></div>{% endif %}
+  {% if page.paginator.num_pages > 1 %}<nav class="pagination" aria-label="Pagination des publications">{% if previous_url %}<a href="{{ previous_url }}" rel="prev">← Page précédente</a>{% else %}<span></span>{% endif %}<span>Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>{% if next_url %}<a href="{{ next_url }}" rel="next">Page suivante →</a>{% else %}<span></span>{% endif %}</nav>{% endif %}
+</div>
 {% endblock %}

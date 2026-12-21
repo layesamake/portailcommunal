@@ -1,18 +1,8 @@
-{% extends "portal/base.html" %}
+{% extends "portal/publications_base.html" %}
 {% load municipal_rich %}
 {% block title %}{{ item.title }}{% endblock %}
-{% block content %}
-<p><a href="{% url 'publication-list' %}">Publications municipales</a></p>
-<p>{{ item.summary }}</p><time>{{ item.published_at|date:"DATE_FORMAT" }}</time>
-<div class="municipal-rich-content">{{ item.body|municipal_rich }}</div>
-{% if details %}
-<dl>
-{% for detail in details %}
-  <dt><strong>{{ detail.label }}</strong></dt>
-  <dd>{% if detail.documents %}
-    <ul>{% for doc in detail.value %}<li>{% if doc.url %}<a href="{{ doc.url }}" rel="noopener noreferrer">{{ doc.name }}</a>{% else %}{{ doc.name }}{% endif %} {{ doc.category }}</li>{% endfor %}</ul>
-  {% elif detail.value.slug %}<a href="{% url 'publication-detail' detail.value.section detail.value.slug %}">{{ detail.value.title }}</a>{% else %}<div class="municipal-rich-content">{{ detail.value|municipal_rich }}</div>{% endif %}</dd>
-{% endfor %}
-</dl>
-{% endif %}
+{% block main %}
+<section class="hero"><div class="wrap"><div class="breadcrumb"><a href="/">Accueil</a> / <a href="{% url 'publication-list' %}">Publications</a> / <a href="{% url 'publication-list' %}?rubrique={{ item.section }}">{{ item.get_section_display }}</a></div><h1>{{ item.title }}</h1><p>{{ item.get_kind_display }}</p></div></section>
+<div class="wrap main"><article class="article"><div class="article-meta"><span>{{ item.get_section_display }}</span><span>{{ item.get_kind_display }}</span><time datetime="{{ item.published_at|date:'c' }}">Publié le {{ item.published_at|date:"d/m/Y" }}</time></div>{% if item.summary %}<p class="article-summary">{{ item.summary }}</p>{% endif %}{% if item.body %}<div class="article-body municipal-rich-content">{{ item.body|municipal_rich }}</div>{% endif %}
+{% if details %}<section class="details" aria-labelledby="details-title"><h2 id="details-title">Informations pratiques</h2><dl>{% for detail in details %}<div class="detail-row"><dt>{{ detail.label }}</dt><dd>{% if detail.documents %}<ul>{% for doc in detail.value %}<li>{% if doc.url %}<a href="{{ doc.url }}" rel="noopener noreferrer">{{ doc.name }}</a>{% else %}{{ doc.name }}{% endif %}{% if doc.category %} · {{ doc.category }}{% endif %}</li>{% endfor %}</ul>{% elif detail.value.slug %}<a href="{% url 'publication-detail' detail.value.section detail.value.slug %}">{{ detail.value.title }}</a>{% else %}<div class="municipal-rich-content">{{ detail.value|municipal_rich }}</div>{% endif %}</dd></div>{% endfor %}</dl></section>{% endif %}</article></div>
 {% endblock %}

@@ -12,6 +12,8 @@ from django.urls import reverse
 from .security import limited
 from django.http import JsonResponse, HttpResponseForbidden
 from django.db import IntegrityError
+from django.db.models import Q, Count
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from .models import Municipality, Content, CitizenCase, AuditEvent, Section
@@ -34,16 +36,32 @@ def publications(request):
 
 @require_GET
 def publication_list(request):
-    rows = Content.objects.filter(municipality=request.municipality,
-        state=Content.State.PUBLISHED).order_by("-published_at")
-    sections = [{"label": label, "items": rows.filter(section=key)} for key, label in Section.choices]
-    return render(request, "portal/publications.html", {"sections": sections})
+    rows = Content.objects.filter(municipality=request.municipality, state=Content.State.PUBLISHED)
+    counts = {entry["section"]: entry["total"] for entry in rows.values("section").annotate(total=Count("pk"))}
+    section = request.GET.get("rubrique", "")
+    if section not in Section.values:
+        section = ""
+    query = request.GET.get("q", "").strip()[:100]
+    if section:
+        rows = rows.filter(section=section)
+    if query:
+        rows = rows.filter(Q(title__icontains=query) | Q(summary__icontains=query) | Q(body__icontains=query))
+    page = Paginator(rows.order_by("-published_at", "-pk"), 12).get_page(request.GET.get("page"))
+    params = {"rubrique": section, "q": query}
+    previous_url = "?" + urlencode({**params, "page": page.previous_page_number()}) if page.has_previous() else ""
+    next_url = "?" + urlencode({**params, "page": page.next_page_number()}) if page.has_next() else ""
+    sections = [{"key": key, "label": label, "count": counts.get(key, 0), "active": section == key}
+                for key, label in Section.choices]
+    return render(request, "portal/publications.html", {"sections": sections, "selected_section": section,
+        "query": query, "page": page, "previous_url": previous_url, "next_url": next_url,
+        "total": sum(counts.values()), "municipality": request.municipality})
 
 @require_GET
 def publication_detail(request, section, slug):
     item = get_object_or_404(Content, municipality=request.municipality,
         section=section, slug=slug, state=Content.State.PUBLISHED)
-    return render(request, "portal/publication.html", {"item": item, "details": public_details(item)})
+    return render(request, "portal/publication.html", {"item": item, "details": public_details(item),
+        "municipality": request.municipality})
 
 @require_GET
 def municipal_home(request):

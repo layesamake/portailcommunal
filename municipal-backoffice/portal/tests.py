@@ -229,6 +229,27 @@ class MunicipalSecurityTests(TestCase):
         self.assertEqual([r["slug"] for r in rows], ["mairie"])
         self.assertNotIn("author", rows[0])
 
+    def test_publication_register_filters_searches_and_paginates(self):
+        for index in range(14):
+            Content.objects.create(municipality=self.a, section="services", slug=f"service-{index}",
+                title=f"Service municipal {index}", body="Informations pratiques", author=self.editor,
+                state=Content.State.PUBLISHED, published_at=timezone.now())
+        first = self.client.get("/publications/?rubrique=services")
+        self.assertEqual(first.status_code, 200)
+        self.assertContains(first, "14 résultats")
+        self.assertContains(first, "Page 1 sur 2")
+        self.assertContains(first, "Participation citoyenne")
+        second = self.client.get("/publications/?rubrique=services&page=2")
+        self.assertEqual(second.context["page"].number, 2)
+        self.assertEqual(len(second.context["page"].object_list), 2)
+        search = self.client.get("/publications/", {"q": "Service municipal 13"})
+        self.assertContains(search, "1 résultat")
+        self.assertNotContains(search, "Secret")
+        escaped = self.client.get("/publications/", {"q": "<script>alert(1)</script>"})
+        self.assertNotContains(escaped, "<script>", html=False)
+        empty = self.client.get("/publications/", {"rubrique": "participation"})
+        self.assertContains(empty, "Aucune publication trouvée")
+
     def test_admin_scope_and_publication(self):
         client = self.verified_client(self.validator, self.device)
         response = client.get("/admin/portal/content/")

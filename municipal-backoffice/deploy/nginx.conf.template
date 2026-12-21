@@ -3,11 +3,15 @@ limit_req_zone $binary_remote_addr zone=login:10m rate=2r/s;
 limit_req_zone $server_name zone=global_limit:1m rate=100r/s;
 limit_conn_zone $binary_remote_addr zone=connections:10m;
 log_format without_query '$remote_addr $request_method $uri $status $request_time';
+map $host $municipal_robots {
+    admin.communekafountine.sn "noindex, nofollow";
+    default "index, follow";
+}
 server {
     listen 80;
     server_name admin.communekafountine.sn communekafountine.sn;
     access_log /var/log/nginx/access.log without_query;
-    add_header X-Robots-Tag "noindex, nofollow" always;
+    add_header X-Robots-Tag $municipal_robots always;
     # Only the private Caddy edge may supply the client address.
     set_real_ip_from ${EDGE_CIDR};
     real_ip_header X-Forwarded-For;
