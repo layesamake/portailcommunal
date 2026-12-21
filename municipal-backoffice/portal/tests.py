@@ -242,14 +242,29 @@ class MunicipalSecurityTests(TestCase):
         self.other.refresh_from_db()
         self.assertEqual(self.other.title, "Secret")
 
-    def test_author_can_publish_with_publication_permission(self):
+    def test_author_can_publish_draft_directly_with_publication_permission(self):
         self.content.author = self.validator
+        self.content.state = Content.State.DRAFT
         self.content.save()
         client = self.verified_client(self.validator, self.device)
-        client.post("/admin/portal/content/", {"action": "publish", "_selected_action": [self.content.pk]})
+        response = client.post("/admin/portal/content/", {"action": "publish", "_selected_action": [self.content.pk]})
+        self.assertEqual(response.status_code, 302)
         self.content.refresh_from_db()
         self.assertEqual(self.content.state, "published")
         self.assertEqual(self.content.approved_by_id, self.validator.pk)
+        self.assertTrue(AuditEvent.objects.filter(action="content.publish", object_ref=str(self.content.pk)).exists())
+
+    def test_bulk_publish_drafts_without_review(self):
+        second = Content.objects.create(municipality=self.a, section="vie-communale", slug="nouvelle",
+            title="Nouvelle", body="Texte", author=self.validator, state=Content.State.DRAFT)
+        self.content.state = Content.State.DRAFT
+        self.content.save(update_fields=["state"])
+        client = self.verified_client(self.validator, self.device)
+        response = client.post("/admin/portal/content/", {"action": "publish",
+            "_selected_action": [self.content.pk, second.pk]})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Content.objects.filter(pk__in=[self.content.pk, second.pk],
+            state=Content.State.PUBLISHED, approved_by=self.validator).count(), 2)
 
     def test_case_ownership_and_csrf(self):
         User = get_user_model()

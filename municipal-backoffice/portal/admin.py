@@ -266,12 +266,14 @@ class ContentAdmin(ScopedAdmin):
         if not request.user.has_perm("portal.publish_content"):
             self.message_user(request, "Permission de publication requise.", messages.ERROR)
             return
+        published = 0
+        skipped = 0
         for candidate in queryset:
             with transaction.atomic():
                 Municipality.objects.select_for_update().get(pk=candidate.municipality_id)
                 obj = Content.objects.select_for_update().get(pk=candidate.pk)
-                if obj.state != Content.State.REVIEW:
-                    self.message_user(request, "Soumettez d’abord ce contenu en relecture.", messages.WARNING)
+                if obj.state not in (Content.State.DRAFT, Content.State.REVIEW):
+                    skipped += 1
                     continue
                 Content.objects.filter(municipality_id=obj.municipality_id, section=obj.section, slug=obj.slug, state=Content.State.PUBLISHED).update(state=Content.State.ARCHIVED)
                 obj.state = Content.State.PUBLISHED
@@ -279,6 +281,11 @@ class ContentAdmin(ScopedAdmin):
                 obj.published_at = timezone.now()
                 obj.save(update_fields=["state", "approved_by", "published_at", "updated_at"])
                 record(request.user, obj.municipality_id, "content.publish", obj.pk)
+                published += 1
+        if published:
+            self.message_user(request, f"{published} contenu(s) publié(s).", messages.SUCCESS)
+        if skipped:
+            self.message_user(request, f"{skipped} contenu(s) déjà publié(s) ou archivé(s) ignoré(s).", messages.WARNING)
     @admin.action(description="Créer une nouvelle version", permissions=["add"])
     def new_revision(self, request, queryset):
         for obj in queryset.filter(state=Content.State.PUBLISHED):

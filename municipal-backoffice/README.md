@@ -26,7 +26,7 @@ python manage.py runserver
 
 Ouvrir `http://127.0.0.1:8000/admin/`. L’outil de création demande le mot de passe et affiche une URI TOTP à importer dans une application d’authentification. Cette URI est secrète. Utiliser un terminal privé et ne pas la copier dans les journaux ou les tickets. Créer aussi les rôles `Agent de dossiers` et `Auditeur` selon les besoins.
 
-Le rédacteur crée un brouillon puis le soumet en relecture. Un agent ayant le droit de publication valide et publie ; il peut être l’auteur du contenu. Une nouvelle version permet de modifier un contenu publié. Les agents voient les données de leur commune. Les citoyens confirment leur adresse et choisissent leur mot de passe à l’activation. En développement, les courriels apparaissent dans le terminal.
+Le rédacteur crée un brouillon. Un agent ayant le droit de publication peut le publier directement, y compris en masse et s’il en est l’auteur. L’état « En relecture » reste disponible, mais il est facultatif. Une nouvelle version permet de modifier un contenu publié. Les agents voient les données de leur commune. Les citoyens confirment leur adresse et choisissent leur mot de passe à l’activation. En développement, les courriels apparaissent dans le terminal.
 
 Dans les champs de texte enrichi, le bouton Image ouvre la médiathèque de la commune. Les agents peuvent ajouter des fichiers JPEG, PNG ou WebP de 5 Mo maximum. Le serveur les vérifie, retire les métadonnées et les convertit en WebP. Une image de brouillon est accessible aux agents autorisés ; elle devient publique lorsqu’un contenu publié de la même commune la référence. Les vidéos restent insérées par lien YouTube ou Vimeo. Le volume Docker `mediafiles` doit être sauvegardé avec la base de données.
 
