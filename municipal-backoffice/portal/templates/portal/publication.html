@@ -1,16 +1,17 @@
 {% extends "portal/base.html" %}
+{% load municipal_rich %}
 {% block title %}{{ item.title }}{% endblock %}
 {% block content %}
 <p><a href="{% url 'publication-list' %}">Publications municipales</a></p>
 <p>{{ item.summary }}</p><time>{{ item.published_at|date:"DATE_FORMAT" }}</time>
-<p>{{ item.body|linebreaksbr }}</p>
+<div class="municipal-rich-content">{{ item.body|municipal_rich }}</div>
 {% if details %}
 <dl>
 {% for detail in details %}
   <dt><strong>{{ detail.label }}</strong></dt>
   <dd>{% if detail.documents %}
     <ul>{% for doc in detail.value %}<li>{% if doc.url %}<a href="{{ doc.url }}" rel="noopener noreferrer">{{ doc.name }}</a>{% else %}{{ doc.name }}{% endif %} {{ doc.category }}</li>{% endfor %}</ul>
-  {% elif detail.value.slug %}<a href="{% url 'publication-detail' detail.value.section detail.value.slug %}">{{ detail.value.title }}</a>{% else %}{{ detail.value|linebreaksbr }}{% endif %}</dd>
+  {% elif detail.value.slug %}<a href="{% url 'publication-detail' detail.value.section detail.value.slug %}">{{ detail.value.title }}</a>{% else %}<div class="municipal-rich-content">{{ detail.value|municipal_rich }}</div>{% endif %}</dd>
 {% endfor %}
 </dl>
 {% endif %}

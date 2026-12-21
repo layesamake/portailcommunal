@@ -1,6 +1,7 @@
 {% extends "portal/base.html" %}
+{% load municipal_rich %}
 {% block content %}
 <h2>{{ case.subject }}</h2><p>Référence {{ case.reference }}</p><p>{{ case.get_state_display }}</p>
-<p>{{ case.description|linebreaksbr }}</p><h3>Réponse de la mairie</h3><p>{{ case.response|default:"En attente"|linebreaksbr }}</p>
+<p>{{ case.description|linebreaksbr }}</p><h3>Réponse de la mairie</h3><div class="municipal-rich-content">{{ case.response|default:"En attente"|municipal_rich }}</div>
 <a href="{% url 'citizen-home' %}">Mes dossiers</a>
 {% endblock %}

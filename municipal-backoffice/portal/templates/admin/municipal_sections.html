@@ -1,22 +1,27 @@
 <div class="municipal-sections">
   {% for section in municipal_sections %}
   <article class="municipal-card">
-    <h3>{% if section.list_url %}<a href="{{ section.list_url }}">{{ section.label }}</a>{% else %}{{ section.label }}{% endif %}</h3>
-    <div class="municipal-links">
-      {% if section.list_url %}<a href="{{ section.list_url }}">Voir les contenus</a>{% endif %}
-      {% if section.add_url %}<a href="{{ section.add_url }}">Ajouter un contenu</a>{% endif %}
-    </div>
-    {% if section.types %}
-    <details class="municipal-types">
-      <summary>Fiches métier</summary>
-      {% for type in section.types %}
+    <div class="municipal-card-heading">
+      <span class="municipal-icon-tile">{% include "admin/municipal_icon.html" with icon=section.key only %}</span>
       <div>
-        {% if type.list_url %}<a href="{{ type.list_url }}">{{ type.label }}</a>{% else %}{{ type.label }}{% endif %}
-        {% if type.add_url %}<a href="{{ type.add_url }}" aria-label="Ajouter : {{ type.label }}">+ Ajouter</a>{% endif %}
+        <h3>{% if section.list_url %}<a href="{{ section.list_url }}">{{ section.label }}</a>{% else %}{{ section.label }}{% endif %}</h3>
+        {% if section.count != None %}<span class="municipal-count">{{ section.count }} fiche{{ section.count|pluralize }}</span>{% endif %}
       </div>
+    </div>
+    <div class="municipal-types">
+      {% for type in section.types %}
+      <div class="municipal-type">
+        {% if type.list_url %}<a href="{{ type.list_url }}">{{ type.label }}</a>{% else %}<span>{{ type.label }}</span>{% endif %}
+        {% if type.count != None %}<span class="municipal-type-count">{{ type.count }}</span>{% endif %}
+        {% if type.add_url %}<a class="municipal-type-add" href="{{ type.add_url }}" aria-label="Ajouter : {{ type.label }}" title="Ajouter">+</a>{% endif %}
+      </div>
+      {% empty %}<p class="municipal-empty">Informations et contributions citoyennes.</p>
       {% endfor %}
-    </details>
-    {% endif %}
+    </div>
+    <div class="municipal-links">
+      {% if section.list_url %}<a href="{{ section.list_url }}">Voir les contenus <span aria-hidden="true">›</span></a>{% endif %}
+      {% if section.add_url %}<a href="{{ section.add_url }}">+ Ajouter</a>{% endif %}
+    </div>
   </article>
   {% endfor %}
 </div>

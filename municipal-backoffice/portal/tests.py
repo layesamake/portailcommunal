@@ -12,6 +12,7 @@ from django.core.exceptions import ValidationError
 from io import StringIO
 from .models import Municipality, MunicipalityDomain, StaffProfile, Content, CitizenCase, AuditEvent
 from .record_models import ServiceDetails, ProcedureDetails
+from .rich_text import RichTextFormField, RICH_MARKER, display_rich
 
 class MunicipalSecurityTests(TestCase):
     def setUp(self):
@@ -56,6 +57,32 @@ class MunicipalSecurityTests(TestCase):
         response = client.get("/admin/portal/content/?section__exact=services")
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Mairie</a>", html=False)
+
+    def test_dashboard_counts_navigation_and_rich_editor(self):
+        device = TOTPDevice.objects.create(user=self.editor, confirmed=True)
+        client = self.verified_client(self.editor, device)
+        response = client.get("/admin/")
+        self.assertContains(response, "Tableau de bord")
+        self.assertContains(response, "portal/icons/landmark.svg")
+        self.assertEqual(response.context["municipal_metrics"][1]["count"], 1)
+        self.assertNotContains(response, "Dossiers à traiter")
+        response = client.get("/admin/portal/content/add/?section=services&kind=procedure")
+        self.assertContains(response, "portal/editor/quill.js")
+        self.assertContains(response, "municipal-rich-input")
+        self.assertContains(response, "Pièces à fournir")
+
+    def test_rich_text_preserves_formatting_and_rejects_active_content(self):
+        raw = RICH_MARKER + '<p><strong>Bonjour</strong> <a href="https://example.org">Lien</a></p>' \
+            '<img src="https://example.org/image.jpg" onerror="alert(1)" alt="Test">' \
+            '<iframe src="https://www.youtube-nocookie.com/embed/abcdefghijk"></iframe>' \
+            '<iframe src="https://example.org/evil"></iframe><script>alert(1)</script><a href="javascript:alert(1)">X</a>'
+        result = RichTextFormField().clean(raw)
+        output = str(display_rich(result))
+        for safe in ("<strong>Bonjour</strong>", "https://example.org/image.jpg", "youtube-nocookie.com/embed/abcdefghijk"):
+            self.assertIn(safe, output)
+        for unsafe in ("onerror", "example.org/evil", "<script", "javascript:"):
+            self.assertNotIn(unsafe, output)
+        self.assertIn("&lt;script&gt;", str(display_rich("<script>legacy</script>")))
 
     def test_reference_import_preserves_relations_and_is_idempotent(self):
         root = get_user_model().objects.create_superuser("principal", "principal@example.org", "LongPassword!234")

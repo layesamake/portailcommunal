@@ -1,8 +1,9 @@
 {% extends "portal/base.html" %}
+{% load municipal_rich %}
 {% block title %}{{ municipality.name }}{% endblock %}
 {% block content %}
 <div style="border-top: 4px solid {{ municipality.primary_color }}; padding-top: 1rem">
-<p>{{ municipality.description }}</p>
+<div class="municipal-rich-content">{{ municipality.description|municipal_rich }}</div>
 <ul>{% for key, label in sections %}<li>{{ label }}</li>{% endfor %}</ul>
 <p><a href="{% url 'publication-list' %}">Consulter les publications</a></p>
 <p><a href="{% url 'citizen-login' %}">Espace citoyen</a></p>

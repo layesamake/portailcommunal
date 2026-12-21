@@ -1,0 +1,22 @@
+.municipal-rich-input[hidden] { display: none !important; }
+.municipal-editor { width: min(100%, 870px); box-sizing: border-box; background: var(--body-bg, #fff); border-radius: 8px; overflow: hidden; }
+.municipal-editor .ql-toolbar { border-color: var(--border-color, #d6dfd9); background: var(--darkened-bg, #f2f6f4); border-radius: 8px 8px 0 0; padding: 9px; }
+.municipal-editor .ql-container { border-color: var(--border-color, #d6dfd9); border-radius: 0 0 8px 8px; font-family: inherit; font-size: 15px; }
+.municipal-editor .ql-editor { min-height: 170px; max-height: 530px; overflow-y: auto; padding: 15px; }
+.municipal-editor .ql-editor img { max-width: 100%; height: auto; }
+.municipal-editor .ql-video { width: min(100%, 560px); aspect-ratio: 16 / 9; }
+.municipal-editor .ql-snow .ql-stroke { stroke: var(--body-fg, #19352f); }
+.municipal-editor .ql-snow .ql-fill { fill: var(--body-fg, #19352f); }
+.municipal-editor .ql-snow .ql-picker { color: var(--body-fg, #19352f); }
+.municipal-editor .ql-snow .ql-picker.ql-header .ql-picker-label::before,
+.municipal-editor .ql-snow .ql-picker.ql-header .ql-picker-item::before { content: "Paragraphe"; }
+.municipal-editor .ql-snow .ql-picker.ql-header [data-value="2"]::before { content: "Titre 2"; }
+.municipal-editor .ql-snow .ql-picker.ql-header [data-value="3"]::before { content: "Titre 3"; }
+.municipal-editor .ql-snow .ql-picker.ql-header [data-value="4"]::before { content: "Titre 4"; }
+.municipal-editor .ql-snow .ql-picker-options, .municipal-editor .ql-tooltip { background: var(--body-bg, #fff); color: var(--body-fg, #19352f); }
+.municipal-editor .ql-editor.ql-blank::before { color: var(--body-quiet-color, #60736a); }
+.municipal-editor .ql-snow .ql-tooltip[data-mode=link]::before { content: "Saisir un lien :"; }
+.municipal-editor .ql-snow .ql-tooltip::before { content: "Lien :"; }
+.municipal-editor .ql-snow .ql-tooltip a.ql-action::after { content: "Modifier"; }
+.municipal-editor .ql-snow .ql-tooltip.ql-editing a.ql-action::after { content: "Enregistrer"; }
+.municipal-editor .ql-snow .ql-tooltip a.ql-remove::before { content: "Supprimer"; }

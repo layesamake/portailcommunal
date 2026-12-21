@@ -1,0 +1,28 @@
+<nav class="municipal-sidebar" aria-label="Navigation municipale">
+  <a class="municipal-nav-home{% if request.resolver_match.url_name == 'index' %} is-active{% endif %}" href="{% url 'municipal_admin:index' %}" {% if request.resolver_match.url_name == 'index' %}aria-current="page"{% endif %}>
+    {% include "admin/municipal_icon.html" with icon="dashboard" only %} Tableau de bord
+  </a>
+  {% if municipal_sections %}
+  <div class="municipal-nav-label">Gestion des contenus</div>
+  {% for section in municipal_sections %}
+    <details class="municipal-nav-group" {% if section.active %}open{% endif %}>
+      <summary>{% include "admin/municipal_icon.html" with icon=section.key only %}{{ section.label }}</summary>
+      {% if section.list_url %}<a href="{{ section.list_url }}">Tous les contenus</a>{% endif %}
+      {% for type in section.types %}
+      {% if type.list_url %}<a href="{{ type.list_url }}"{% if type.active %} class="is-active" aria-current="page"{% endif %}>{{ type.label }}</a>{% elif type.add_url %}<a href="{{ type.add_url }}">Ajouter {{ type.label|lower }}</a>{% endif %}
+      {% endfor %}
+      {% if section.add_url %}<a class="municipal-nav-add" href="{{ section.add_url }}">+ Nouveau contenu</a>{% endif %}
+    </details>
+  {% endfor %}
+  {% endif %}
+  {% if municipal_registers %}
+  <div class="municipal-nav-label">Suivi et gestion</div>
+  {% for model in municipal_registers %}
+    <a class="municipal-nav-home{% if request.path == model.admin_url %} is-active{% endif %}" href="{{ model.admin_url }}">{% include "admin/municipal_icon.html" with icon=model.object_name only %}{{ model.name }}</a>
+  {% endfor %}
+  {% endif %}
+  {% if user.is_superuser %}
+  <div class="municipal-nav-label">Plateforme</div>
+  <a class="municipal-nav-home" href="{% url 'platform_admin:index' %}">{% include "admin/municipal_icon.html" with icon="platform" only %}Super administration</a>
+  {% endif %}
+</nav>

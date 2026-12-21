@@ -1,24 +1,41 @@
 {% extends 'admin/base_site.html' %}
-{% load static %}
-{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'portal/municipal-admin.css' %}">{% endblock %}
+{% block bodyclass %}{{ block.super }} municipal-home{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
 {% block content %}
 <div class="municipal-dashboard">
+  <section class="municipal-welcome">
+    <div>
+      <p class="municipal-date">{% now "l j F Y" %}</p>
+      <h1>Tableau de bord</h1>
+      <p>Bonjour, {% firstof user.get_short_name user.get_username %}. Retrouvez les contenus et le suivi de votre portail municipal.</p>
+    </div>
+    {% if content_listing %}<a class="municipal-button municipal-button-light" href="{{ content_listing }}">Tous les contenus <span aria-hidden="true">↗</span></a>{% endif %}
+  </section>
+  {% if municipal_metrics %}
+  <section class="municipal-metrics" aria-label="Indicateurs de suivi">
+    {% for metric in municipal_metrics %}
+      <a class="municipal-metric municipal-metric-{{ metric.tone }}" href="{{ metric.url }}">
+        <span>{{ metric.label }}</span><strong>{{ metric.count }}</strong><small>Consulter <span aria-hidden="true">↗</span></small>
+      </a>
+    {% endfor %}
+  </section>
+  {% endif %}
   {% if municipal_sections %}
-  <section aria-labelledby="sections-heading">
-    <h2 id="sections-heading">Rubriques du portail</h2>
-    <p>Consultez les contenus de chaque rubrique ou créez un brouillon.</p>
+  <section aria-labelledby="sections-heading" class="municipal-section-panel">
+    <div class="municipal-section-heading"><h2 id="sections-heading">Rubriques du portail</h2><p>Consultez les fiches ou ajoutez un contenu.</p></div>
     {% include 'admin/municipal_sections.html' %}
   </section>
   {% endif %}
-  <section aria-labelledby="operations-heading" class="municipal-operations">
-    <h2 id="operations-heading">Suivi municipal</h2>
-    {% for app in app_list %}{% for model in app.models %}
-      {% if model.object_name != 'Content' %}
-      <div class="municipal-operation">
-        {% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}
-      </div>
-      {% endif %}
-    {% endfor %}{% endfor %}
+  {% if content_listing %}
+  <section class="municipal-recent" aria-labelledby="recent-heading">
+    <div class="municipal-section-heading"><h2 id="recent-heading">Dernières modifications</h2><a href="{{ content_listing }}">Voir le registre complet</a></div>
+    {% if recent_contents %}
+    <div class="municipal-table-wrap"><table><thead><tr><th scope="col">Contenu</th><th scope="col">Type de fiche</th><th scope="col">État</th><th scope="col">Modifié le</th></tr></thead>
+      <tbody>{% for item in recent_contents %}<tr><th scope="row"><a href="{{ item.url }}">{{ item.title }}</a></th><td>{{ item.kind }}</td><td><span class="municipal-status status-{{ item.state_key }}">{{ item.state }}</span></td><td>{{ item.date|date:"d/m/Y" }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="municipal-empty">Les contenus apparaîtront ici après leur création.</p>{% endif %}
   </section>
+  {% endif %}
 </div>
 {% endblock %}

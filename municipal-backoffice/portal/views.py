@@ -16,13 +16,18 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from .models import Municipality, Content, CitizenCase, AuditEvent, Section
 from .record_models import public_details
+from .rich_text import rich_api_value
 
 @require_GET
 def publications(request):
     rows = Content.objects.filter(municipality=request.municipality, state=Content.State.PUBLISHED).order_by("-published_at")
-    data = [{"section": item.section, "kind": item.kind, "slug": item.slug, "title": item.title,
-             "summary": item.summary, "body": item.body, "published_at": item.published_at,
-             "details": public_details(item)} for item in rows]
+    data = []
+    for item in rows:
+        body = rich_api_value(item.body)
+        details = [{**detail, **rich_api_value(detail["value"])} for detail in public_details(item)]
+        data.append({"section": item.section, "kind": item.kind, "slug": item.slug, "title": item.title,
+             "summary": item.summary, "body": body["value"], "body_html": body.get("html"),
+             "published_at": item.published_at, "details": details})
     response = JsonResponse({"publications": data})
     response["Cache-Control"] = "public, max-age=60"
     return response

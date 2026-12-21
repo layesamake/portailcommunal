@@ -1,32 +1,95 @@
 from django.contrib import admin, messages
 from django import forms
 from django.db import transaction, IntegrityError
+from django.db.models import Count, TextField
 from django.http import HttpResponseForbidden
 from django.utils import timezone
 from django.urls import reverse
 from urllib.parse import urlencode
 from django_otp.admin import OTPAdminSite
-from .models import Municipality, StaffProfile, Content, CitizenCase, AuditEvent, Section, ContentKind, KIND_SECTION
+from .models import Municipality, MunicipalityDomain, StaffProfile, Content, CitizenCase, AuditEvent, Section, ContentKind, KIND_SECTION
 from .record_models import DETAIL_MODELS, ServiceDetails
+from .rich_text import RichTextFormField, RichTextWidget
 
 class MunicipalAdminSite(OTPAdminSite):
     index_template = "admin/municipal_index.html"
+    site_url = None
+
+    def each_context(self, request):
+        context = super().each_context(request)
+        context["municipal_ui"] = True
+        if not self.has_permission(request):
+            return context
+        content_admin = self._registry[Content]
+        can_view = content_admin.has_view_or_change_permission(request)
+        can_add = content_admin.has_add_permission(request)
+        context["municipal_sections"] = section_links(can_view, can_add, request=request)
+        municipalities = Municipality.objects.filter(active=True)
+        if not request.user.is_superuser:
+            municipalities = municipalities.filter(pk=municipality_id(request.user))
+        names = list(municipalities.values_list("name", flat=True)[:2])
+        context["municipal_name"] = names[0] if len(names) == 1 else "Administration des communes"
+        if len(names) == 1:
+            hostname = MunicipalityDomain.objects.filter(municipality__in=municipalities,
+                active=True, verified=True).values_list("hostname", flat=True).first()
+            if hostname:
+                context["site_url"] = "https://" + hostname
+        context["municipal_registers"] = [
+            model for app in context["available_apps"] for model in app["models"]
+            if model["object_name"] != "Content" and model.get("admin_url")
+        ]
+        return context
 
     def index(self, request, extra_context=None):
         context = dict(extra_context or {})
         content_admin = self._registry[Content]
         can_view = content_admin.has_view_or_change_permission(request)
         can_add = content_admin.has_add_permission(request)
-        context["municipal_sections"] = section_links(can_view, can_add)
+        sections = section_links(can_view, can_add, request=request)
+        context["municipal_sections"] = sections
+        metrics = []
+        if can_view:
+            queryset = content_admin.get_queryset(request)
+            state_counts = {row["state"]: row["count"] for row in queryset.values("state").annotate(count=Count("pk"))}
+            section_counts = {row["section"]: row["count"] for row in queryset.values("section").annotate(count=Count("pk"))}
+            kind_counts = {row["kind"]: row["count"] for row in queryset.values("kind").annotate(count=Count("pk"))}
+            listing = reverse("municipal_admin:portal_content_changelist")
+            for label, state, tone in [
+                ("Brouillons", Content.State.DRAFT, "draft"),
+                ("À relire", Content.State.REVIEW, "review"),
+                ("Publiés", Content.State.PUBLISHED, "published"),
+            ]:
+                metrics.append({"label": label, "count": state_counts.get(state, 0),
+                    "url": listing + "?" + urlencode({"state__exact": state}), "tone": tone})
+            for section in sections:
+                section["count"] = section_counts.get(section["key"], 0)
+                for item in section["types"]:
+                    item["count"] = kind_counts.get(item["key"], 0)
+            context["recent_contents"] = [
+                {"title": item.title, "kind": item.get_kind_display(), "state": item.get_state_display(),
+                 "state_key": item.state, "date": item.updated_at,
+                 "url": reverse("municipal_admin:portal_content_change", args=[item.pk])}
+                for item in queryset.order_by("-updated_at", "-pk")[:6]
+            ]
+            context["content_listing"] = listing
+        case_admin = self._registry[CitizenCase]
+        if case_admin.has_view_or_change_permission(request):
+            metrics.append({"label": "Dossiers à traiter",
+                "count": case_admin.get_queryset(request).exclude(state=CitizenCase.State.CLOSED).count(),
+                "url": reverse("municipal_admin:portal_citizencase_changelist"), "tone": "cases"})
+        context["municipal_metrics"] = metrics
         return super().index(request, context)
 
-def section_links(can_view, can_add):
+def section_links(can_view, can_add, request=None):
     listing = reverse("municipal_admin:portal_content_changelist")
     adding = reverse("municipal_admin:portal_content_add")
-    return [{"label": label,
+    filters = request.GET if request else {}
+    current_kind = filters.get("kind__exact") or filters.get("kind")
+    current_section = filters.get("section__exact") or filters.get("section") or KIND_SECTION.get(current_kind)
+    return [{"label": label, "key": value, "active": current_section == value,
              "list_url": listing + "?" + urlencode({"section__exact": value}) if can_view else "",
              "add_url": adding + "?" + urlencode({"section": value}) if can_add else "",
-             "types": [{"label": ContentKind(kind).label,
+             "types": [{"label": ContentKind(kind).label, "key": kind, "active": current_kind == kind,
                         "list_url": listing + "?" + urlencode({"kind__exact": kind}) if can_view else "",
                         "add_url": adding + "?" + urlencode({"section": value, "kind": kind}) if can_add else ""}
                        for kind, section in KIND_SECTION.items() if section == value]}
@@ -35,7 +98,7 @@ def section_links(can_view, can_add):
 site = MunicipalAdminSite(name="municipal_admin")
 site.site_header = "Administration municipale"
 site.site_title = "Portail municipal"
-site.index_title = "Gestion du portail"
+site.index_title = "Tableau de bord"
 
 def municipality_id(user):
     return StaffProfile.objects.filter(user=user).values_list("municipality_id", flat=True).first()
@@ -75,6 +138,10 @@ class DetailsInline(admin.StackedInline):
     max_num = 1
     validate_min = True
     can_delete = False
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if isinstance(db_field, TextField):
+            kwargs.update(form_class=RichTextFormField, widget=RichTextWidget)
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
     def has_add_permission(self, request, obj=None):
         return request.user.has_perm("portal.change_content" if obj else "portal.add_content")
     def has_change_permission(self, request, obj=None):
@@ -110,6 +177,10 @@ class ContentAdmin(ScopedAdmin):
     search_fields = ("title", "slug")
     readonly_fields = ("state", "author", "approved_by", "published_at", "updated_at", "source_key", "source_url")
     actions = ("submit_review", "return_draft", "publish", "archive", "new_revision")
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if isinstance(db_field, TextField):
+            kwargs.update(form_class=RichTextFormField, widget=RichTextWidget)
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
     def get_readonly_fields(self, request, obj=None):
         return self.readonly_fields + ("kind",) if obj else tuple(
             name for name in self.readonly_fields if name not in ("source_key", "source_url"))
@@ -126,7 +197,14 @@ class ContentAdmin(ScopedAdmin):
         return [DETAIL_INLINES[model]] if model else []
     def changelist_view(self, request, extra_context=None):
         context = dict(extra_context or {})
-        context["municipal_sections"] = section_links(self.has_view_or_change_permission(request), self.has_add_permission(request))
+        sections = section_links(self.has_view_or_change_permission(request), self.has_add_permission(request), request)
+        context["municipal_sections"] = sections
+        for section in sections:
+            if section["active"]:
+                current = next((item for item in section["types"] if item["active"]), section)
+                context["municipal_list_title"] = current["label"]
+                context["municipal_add_url"] = current["add_url"]
+                break
         return super().changelist_view(request, context)
     def get_form(self, request, obj=None, **kwargs):
         base = super().get_form(request, obj, **kwargs)
@@ -223,6 +301,10 @@ class CaseAdmin(ScopedAdmin):
     list_display = ("reference", "kind", "state", "created_at")
     list_filter = ("kind", "state")
     readonly_fields = ("reference", "municipality", "citizen", "kind", "subject", "description", "created_at", "updated_at")
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == "response":
+            kwargs.update(form_class=RichTextFormField, widget=RichTextWidget)
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
     def has_add_permission(self, request):
         return False
     def save_model(self, request, obj, form, change):

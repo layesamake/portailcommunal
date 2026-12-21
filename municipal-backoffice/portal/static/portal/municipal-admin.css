@@ -1,13 +1,122 @@
-.municipal-dashboard { width: 100%; max-width: 1100px; }
-.municipal-dashboard h2 { margin: 0 0 12px; font-size: 22px; }
-.municipal-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 20px 0; }
-.municipal-card, .municipal-operation { border: 1px solid var(--hairline-color); border-radius: 8px; padding: 18px; background: var(--darkened-bg); }
-.municipal-card h3 { font-size: 17px; margin: 0 0 16px; }
-.municipal-links, .municipal-navigation { display: flex; flex-wrap: wrap; gap: 12px; }
-.municipal-links a, .municipal-navigation a { text-decoration: underline; }
-.municipal-navigation { align-items: center; margin-bottom: 20px; padding: 12px; background: var(--darkened-bg); }
-.municipal-operations { margin-top: 32px; }
-.municipal-operation { margin-bottom: 8px; padding: 12px 18px; }
-.municipal-types { margin-top: 16px; }
-.municipal-types summary { cursor: pointer; font-weight: 600; }
-.municipal-types div { display: flex; justify-content: space-between; gap: 8px; padding-top: 8px; }
+.municipal-ui {
+    --municipal-forest: #173e38;
+    --municipal-accent: #246b5e;
+    --municipal-bg: #f2f6f4;
+    --municipal-panel: #fff;
+    --municipal-soft: #e5f0eb;
+    --municipal-text: #19352f;
+    --municipal-muted: #60736a;
+    --municipal-border: #dae4de;
+    --body-fg: var(--municipal-text);
+    --body-bg: var(--municipal-panel);
+    --body-quiet-color: var(--municipal-muted);
+    --body-medium-color: var(--municipal-muted);
+    --header-bg: var(--municipal-forest);
+    --primary: var(--municipal-accent);
+    --secondary: var(--municipal-accent);
+    --link-fg: var(--municipal-accent);
+    --link-hover-color: #145449;
+    --button-bg: var(--municipal-accent);
+    --button-hover-bg: var(--municipal-forest);
+    --default-button-bg: var(--municipal-forest);
+    --default-button-hover-bg: var(--municipal-accent);
+    --darkened-bg: var(--municipal-bg);
+    --hairline-color: var(--municipal-border);
+    --border-color: var(--municipal-border);
+    --breadcrumbs-bg: var(--municipal-bg);
+    --breadcrumbs-fg: var(--municipal-muted);
+    --breadcrumbs-link-fg: var(--municipal-accent);
+}
+html[data-theme="dark"] .municipal-ui {
+    --municipal-bg: #142421;
+    --municipal-panel: #1e322c;
+    --municipal-soft: #28453b;
+    --municipal-text: #e3efea;
+    --municipal-muted: #afc3b9;
+    --municipal-border: #364e43;
+    --link-fg: #9bd6be;
+    --link-hover-color: #c0e7d5;
+    --breadcrumbs-link-fg: #9bd6be;
+}
+.municipal-ui #header { padding: 16px 26px; min-height: 45px; gap: 18px; color: white; }
+.municipal-ui #user-tools { font-size: 12px; text-transform: none; letter-spacing: 0; font-weight: 500; color: #d9e9e1; }
+.municipal-brand { display: inline-flex; gap: 12px; align-items: center; color: white !important; }
+.municipal-brand strong { display: block; font-size: 18px; line-height: 1.3; font-weight: 650; }
+.municipal-brand small { display: block; font-size: 12px; font-weight: 400; color: #c5d9d0; }
+.municipal-emblem { display: grid; place-items: center; background: #d4e9d8; color: #173e38; font-weight: 800; font-size: 22px; width: 42px; height: 42px; border-radius: 10px; }
+.municipal-ui .breadcrumbs { padding: 10px 26px; border-bottom: 1px solid var(--municipal-border); font-size: 12px; }
+.municipal-ui #main > .content { background: var(--municipal-bg); min-width: 0; }
+.municipal-ui #content { padding: 28px; }
+.municipal-ui #content h1 { font-size: 26px; font-weight: 650; color: var(--municipal-text); line-height: 1.25; }
+.municipal-sidebar { flex: 0 0 236px; box-sizing: border-box; width: 236px; padding: 20px 13px; background: var(--municipal-panel); border-right: 1px solid var(--municipal-border); position: sticky; top: 0; align-self: flex-start; min-height: calc(100vh - 100px); max-height: 100vh; overflow: auto; }
+.municipal-nav-home, .municipal-nav-group summary { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 7px 10px; border-radius: 7px; color: var(--municipal-text) !important; font-size: 13px; font-weight: 600; cursor: pointer; }
+.municipal-nav-home:hover, .municipal-nav-group summary:hover, .municipal-nav-group a:hover, .municipal-sidebar .is-active { background: var(--municipal-soft); }
+.municipal-nav-group summary { list-style: none; }
+.municipal-nav-group summary::-webkit-details-marker { display: none; }
+.municipal-nav-group summary::after { content: "›"; margin-left: auto; color: var(--municipal-muted); font-size: 19px; line-height: 1; }
+.municipal-nav-group[open] summary::after { transform: rotate(90deg); }
+.municipal-nav-group > a { display: block; margin: 1px 0 1px 28px; padding: 8px 9px; font-size: 12px; border-radius: 5px; color: var(--municipal-muted); }
+.municipal-nav-label { color: var(--municipal-muted); margin: 23px 10px 7px; font-size: 11px; font-weight: 650; }
+.municipal-icon { flex: 0 0 auto; width: 19px; height: 19px; filter: invert(25%) sepia(25%) saturate(730%) hue-rotate(110deg); }
+html[data-theme="dark"] .municipal-icon { filter: invert(90%); }
+.municipal-dashboard { max-width: 1440px; margin: 0 auto; }
+.municipal-welcome { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 26px 30px; background: var(--municipal-forest); border-radius: 12px; color: #f2faf5; }
+.municipal-ui .municipal-welcome h1 { color: white !important; font-size: 31px !important; margin: 6px 0 8px; }
+.municipal-welcome p { margin: 0; color: #d4e6de; font-size: 14px; }
+.municipal-welcome .municipal-date { font-size: 12px; color: #b8d6c9; text-transform: capitalize; }
+.municipal-button { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; padding: 11px 14px; border-radius: 7px; font-weight: 650; }
+.municipal-button-light { background: #e1eee6; color: #173e38 !important; }
+.municipal-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 14px; margin: 18px 0 30px; }
+.municipal-metric { display: flex; flex-direction: column; background: var(--municipal-panel); border: 1px solid var(--municipal-border); border-left: 4px solid #77998b; padding: 16px 18px; border-radius: 8px; gap: 7px; color: var(--municipal-text) !important; }
+.municipal-metric-draft { border-left-color: #c38c40; }
+.municipal-metric-review { border-left-color: #647cab; }
+.municipal-metric-published { border-left-color: #37865e; }
+.municipal-metric span { font-size: 13px; font-weight: 600; }
+.municipal-metric strong { font-size: 31px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.municipal-metric small { color: var(--municipal-muted); font-size: 11px; }
+.municipal-section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 0 13px; }
+.municipal-section-heading h2 { font-size: 19px; font-weight: 650; color: var(--municipal-text); margin: 0; }
+.municipal-section-heading p { margin: 0; font-size: 12px; color: var(--municipal-muted); }
+.municipal-sections { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.municipal-card { background: var(--municipal-panel); border: 1px solid var(--municipal-border); border-radius: 10px; display: flex; flex-direction: column; padding: 17px; min-width: 0; }
+.municipal-card-heading { display: flex; gap: 11px; align-items: center; margin-bottom: 12px; }
+.municipal-icon-tile { background: var(--municipal-soft); width: 41px; height: 41px; border-radius: 9px; display: grid; place-items: center; flex: 0 0 auto; }
+.municipal-icon-tile .municipal-icon { width: 23px; height: 23px; }
+.municipal-card-heading h3 { font-size: 15px; line-height: 1.3; font-weight: 650; margin: 0 0 3px; }
+.municipal-card-heading h3 a { color: var(--municipal-text); }
+.municipal-count { color: var(--municipal-muted); font-size: 11px; }
+.municipal-types { flex: 1; }
+.municipal-type { display: flex; align-items: center; gap: 8px; min-height: 31px; border-bottom: 1px solid var(--municipal-border); }
+.municipal-type > a:first-child, .municipal-type > span:first-child { flex: 1; font-size: 12px; }
+.municipal-type-count { font-size: 11px; color: var(--municipal-muted); font-variant-numeric: tabular-nums; }
+.municipal-type-add { display: grid; place-items: center; background: var(--municipal-soft); width: 24px; height: 24px; border-radius: 5px; font-size: 17px; line-height: 1; }
+.municipal-links { display: flex; justify-content: space-between; gap: 8px; padding-top: 14px; font-size: 12px; font-weight: 600; }
+.municipal-empty { color: var(--municipal-muted); font-size: 12px; margin: 10px 0; }
+.municipal-recent { margin: 28px 0 12px; }
+.municipal-table-wrap { overflow-x: auto; border: 1px solid var(--municipal-border); border-radius: 9px; background: var(--municipal-panel); }
+.municipal-recent table { width: 100%; }
+.municipal-recent th, .municipal-recent td { padding: 12px; border-bottom: 1px solid var(--municipal-border); vertical-align: middle; text-align: left; font-size: 12px; }
+.municipal-recent thead th { background: var(--municipal-soft); text-transform: none; font-weight: 650; }
+.municipal-recent tbody th { max-width: 420px; font-weight: 600; }
+.municipal-status { display: inline-block; padding: 4px 8px; border-radius: 5px; white-space: nowrap; font-size: 11px; font-weight: 600; background: var(--municipal-soft); color: var(--municipal-text); }
+.municipal-status.status-draft { background: #fff1d9; color: #795119; }
+.municipal-status.status-review { background: #e2ebfa; color: #344b7b; }
+.municipal-status.status-published { background: #dbefdf; color: #285b37; }
+.municipal-ui #changelist, .municipal-ui fieldset.module, .municipal-ui .submit-row { background: var(--municipal-panel); border: 1px solid var(--municipal-border); border-radius: 8px; }
+.municipal-ui #changelist-filter { background: var(--municipal-panel); }
+.municipal-ui .object-tools a { background: var(--municipal-accent); }
+.municipal-ui a:focus-visible, .municipal-ui button:focus-visible, .municipal-ui summary:focus-visible { outline: 2px solid #d19549; outline-offset: 3px; }
+@media (max-width: 1200px) { .municipal-sections { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 850px) {
+    .municipal-ui #main { flex-direction: column; }
+    .municipal-sidebar { position: static; max-height: none; min-height: auto; width: 100%; flex-basis: auto; border-right: 0; border-bottom: 1px solid var(--municipal-border); padding: 12px; }
+    .municipal-ui #content { padding: 18px; }
+    .municipal-nav-label { margin-top: 12px; }
+}
+@media (max-width: 550px) {
+    .municipal-sections { grid-template-columns: 1fr; }
+    .municipal-welcome { flex-direction: column; align-items: flex-start; padding: 20px; }
+    .municipal-section-heading { flex-wrap: wrap; }
+    .municipal-ui #header { padding: 12px; }
+    .municipal-ui #content { padding: 12px; }
+}

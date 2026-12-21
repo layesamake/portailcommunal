@@ -68,7 +68,7 @@ class RequestLimitsMiddleware:
         response["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
         response["Content-Security-Policy"] = (
             "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-            "img-src 'self' data:; object-src 'none'; base-uri 'self'; "
+            "img-src 'self' data: https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; object-src 'none'; base-uri 'self'; "
             "form-action 'self'; frame-ancestors 'none'"
         )
         if not request.path.startswith(("/static/", "/api/publications/")):

@@ -5,6 +5,7 @@ from django.contrib import admin, messages
 from django.utils.html import format_html
 from django_otp.admin import OTPAdminSite, OTPAdminAuthenticationForm
 from .models import Municipality, MunicipalityDomain, StaffProfile, AuditEvent
+from .rich_text import RichTextFormField, RichTextWidget
 
 class PlatformLoginForm(OTPAdminAuthenticationForm):
     def confirm_login_allowed(self, user):
@@ -30,6 +31,10 @@ class NoDeleteAdmin(admin.ModelAdmin):
 
 @admin.register(Municipality, site=platform_site)
 class MunicipalityAdmin(NoDeleteAdmin):
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == "description":
+            kwargs.update(form_class=RichTextFormField, widget=RichTextWidget)
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
     list_display = ("name", "slug", "active")
     search_fields = ("name", "slug")
     def save_model(self, request, obj, form, change):

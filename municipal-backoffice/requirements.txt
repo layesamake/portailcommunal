@@ -3,3 +3,4 @@ django-otp>=1.6,<2
 gunicorn>=23,<24
 psycopg[binary]>=3.2,<4
 dnspython>=2.7,<3
+nh3>=0.3.8,<0.4

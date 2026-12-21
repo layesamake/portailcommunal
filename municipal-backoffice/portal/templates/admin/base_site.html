@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+{% block extrastyle %}{{ block.super }}{% if municipal_ui %}<link rel="stylesheet" href="{% static 'portal/municipal-admin.css' %}">{% endif %}{% endblock %}
+{% block bodyclass %}{{ block.super }}{% if municipal_ui %} municipal-ui{% endif %}{% endblock %}
+{% block branding %}
+{% if municipal_ui %}
+<a class="municipal-brand" href="{% url 'admin:index' %}">
+  <span class="municipal-emblem" aria-hidden="true">M</span>
+  <span><strong>{{ municipal_name|default:"Administration municipale" }}</strong><small>Portail municipal</small></span>
+</a>
+{% else %}
+<div id="site-name"><a href="{% url 'admin:index' %}">{{ site_header|default:_('Django administration') }}</a></div>
+{% endif %}
+{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}
+{% block nav-sidebar %}
+{% if municipal_ui and has_permission %}
+  {% include "admin/municipal_sidebar.html" %}
+{% else %}{{ block.super }}{% endif %}
+{% endblock %}
+{% block nav-global %}{% endblock %}
