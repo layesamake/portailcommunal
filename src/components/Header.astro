@@ -1,0 +1,73 @@
+---
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const links = [
+  { href: '/', label: 'Accueil' },
+  { href: '/mairie/', label: 'La mairie' },
+  { href: '/conseil/', label: 'Conseil municipal' },
+  { href: '/demarches/', label: 'Démarches' },
+  { href: '/projets/', label: 'Projets' },
+  { href: '/transparence/', label: 'Transparence' },
+  { href: '/publications/', label: 'Publications' },
+  { href: '/contact/', label: 'Contact' },
+];
+
+const isCurrent = (href: string) => href === '/' ? currentPath === href : currentPath.startsWith(href);
+---
+<header class="site-header">
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <span>Portail officiel de la commune</span>
+      <a href="/contact/">Contact et horaires <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Commune de Kafountine, accueil">
+      <img class="brand-emblem" src="/images/embleme-kafountine.png" alt="" width="236" height="240" />
+      <span class="brand-text"><small>Commune de</small><strong>Kafountine</strong><em>Portail officiel</em></span>
+    </a>
+    <nav id="primary-navigation" aria-label="Navigation principale">
+      {links.map((link) => (
+        <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>{link.label}</a>
+      ))}
+      <a class="nav-action" href="/participer/">Participer</a>
+    </nav>
+    <button class="menu-button" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+  </div>
+</header>
+<script>
+  const header = document.querySelector('.site-header');
+  const button = document.querySelector('.menu-button');
+  const navigation = document.querySelector('#primary-navigation');
+
+  const closeMenu = () => {
+    header?.classList.remove('menu-open');
+    button?.setAttribute('aria-expanded', 'false');
+    button?.setAttribute('aria-label', 'Ouvrir le menu');
+  };
+
+  button?.addEventListener('click', () => {
+    const isOpen = button.getAttribute('aria-expanded') === 'true';
+    header?.classList.toggle('menu-open', !isOpen);
+    button.setAttribute('aria-expanded', String(!isOpen));
+    button.setAttribute('aria-label', isOpen ? 'Ouvrir le menu' : 'Fermer le menu');
+  });
+
+  navigation?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeMenu();
+  });
+</script><style is:global>
+  /* Menu principal : libellés sur une seule ligne, espacement resserré sur les écrans moyens. */
+  @media (min-width: 1000px) {
+    .header-inner nav a { white-space: nowrap; }
+  }
+  @media (min-width: 721px) and (max-width: 1240px) {
+    .header-inner { gap: 18px; }
+    .header-inner nav { gap: 14px; font-size: .82rem; }
+    .header-inner nav .nav-action { padding: 9px 13px; }
+  }
+</style>

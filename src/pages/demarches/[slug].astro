@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPortalDemarches, getPortalServices } from '../../lib/content';
+import { demarcheCout, demarcheDelai } from '../../lib/demarches';
+
+export async function getStaticPaths() {
+  const [demarches, services] = await Promise.all([getPortalDemarches(), getPortalServices()]);
+  const servicesById = new Map(services.map((service) => [service.id, service]));
+  return demarches.map((demarche) => ({
+    params: { slug: demarche.slug },
+    props: { demarche, service: servicesById.get(demarche.demarche?.service?.id ?? 0) },
+  }));
+}
+
+const { demarche, service } = Astro.props;
+const fields = demarche.demarche;
+const cout = demarcheCout(demarche);
+const delai = demarcheDelai(demarche);
+const hasContent = demarche.content.rendered.replace(/<[^>]*>/g, '').trim().length > 0;
+const piecesStatut = fields?.pieces_statut?.value;
+const description = fields?.beneficiaires_conditions
+  ? fields.beneficiaires_conditions.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 155)
+  : `Informations sur la démarche administrative ${demarche.title.rendered}.`;
+---
+<Base title={demarche.title.rendered} description={description}>
+  <section class="page-hero">
+    <div class="container narrow">
+      <p class="eyebrow">DÉMARCHE ADMINISTRATIVE</p>
+      <h1 set:html={demarche.title.rendered}></h1>
+      {service ? (
+        <p>Service responsable : <a class="demarche-service-link" href={`/services/${service.slug}/`} set:html={service.title.rendered}></a></p>
+      ) : (
+        <p>Pièces, étapes et informations publiées par la mairie de Kafountine.</p>
+      )}
+      {(cout || delai) && (
+        <p class="market-badges">
+          {cout && <span class="market-badge">{cout}</span>}
+          {delai && <span class="market-badge">{delai}</span>}
+        </p>
+      )}
+    </div>
+  </section>
+  <section class="section">
+    <div class="container narrow">
+      <article class="content-card demarche-detail">
+        {fields?.beneficiaires_conditions && (
+          <section>
+            <h2>Qui peut faire la demande ?</h2>
+            <div class="cms-content" set:html={fields.beneficiaires_conditions}></div>
+          </section>
+        )}
+        {piecesStatut && (
+          <section>
+            <h2>Pièces à fournir</h2>
+            {piecesStatut === 'necessaires' && fields.pieces.length > 0 && (
+              <ul class="demarche-pieces">{fields.pieces.map((piece) => <li>{piece}</li>)}</ul>
+            )}
+            {piecesStatut === 'aucune' && <p>Aucune pièce n’est nécessaire.</p>}
+            {piecesStatut === 'a_verifier' && <p>La liste des pièces est en cours de vérification. Renseignez-vous auprès du service.</p>}
+          </section>
+        )}
+        {fields?.mode_depot && (
+          <section>
+            <h2>Où et comment déposer la demande ?</h2>
+            <p>{fields.mode_depot.label}.</p>
+            {fields.modalites_depot && <div class="cms-content" set:html={fields.modalites_depot}></div>}
+          </section>
+        )}
+        <dl class="alert-meta market-meta">
+          {cout && <div><dt>Coût</dt><dd>{cout}</dd></div>}
+          {fields?.cout_type?.value === 'variable' && fields.cout_bareme && <div><dt>Barème</dt><dd set:html={fields.cout_bareme}></dd></div>}
+          {delai && <div><dt>Délai de traitement</dt><dd>{delai}</dd></div>}
+          {fields && fields.remise.length > 0 && <div><dt>Remise du résultat</dt><dd>{fields.remise.map((r) => r.label).join(' · ')}</dd></div>}
+        </dl>
+        {hasContent && <div class="cms-content" set:html={demarche.content.rendered}></div>}
+      </article>
+      <a class="button button-secondary" href="/services/#demarches">← Retour aux démarches</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .demarche-detail section { margin-bottom: 22px; }
+  .demarche-detail h2 { margin-bottom: 8px; font-size: var(--title-size-5); }
+  .demarche-pieces { margin: 0; padding-left: 1.2rem; }
+  .demarche-pieces li { margin: 4px 0; }
+  .demarche-service-link { color: inherit; font-weight: 800; text-decoration: underline; }
+</style>

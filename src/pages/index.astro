@@ -1,0 +1,274 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/home.css';
+import { eventDay, eventMonth, isEventUpcoming } from '../lib/events';
+import {
+  getPortalActualites,
+  getPortalAlerts,
+  getPortalCouncilMembers,
+  getPortalEvents,
+  getPortalProjects,
+  getPortalServices,
+  getPortalSettings,
+  getPortalZones,
+  projectDetails,
+  stripHtml,
+} from '../lib/content';
+
+const [settings, zones, actualites, alerts, events, projects, members, services] = await Promise.all([
+  getPortalSettings(),
+  getPortalZones(),
+  getPortalActualites({ showExpiredFallback: true }),
+  getPortalAlerts(),
+  getPortalEvents(),
+  getPortalProjects(),
+  getPortalCouncilMembers(),
+  getPortalServices(),
+]);
+
+const latestAlert = alerts[0];
+const featured = actualites[0];
+const otherNews = actualites.slice(1, 4);
+const heroIntro = (settings.presentation.split(/(?<=\.)\s+|\s+•\s+/)[0] || settings.presentation).trim();
+
+const imageOf = (actualite: (typeof actualites)[number]) => {
+  const image = actualite.acf?.image_principale;
+  if (typeof image === 'object' && image) return { url: image.url, alt: image.alt || '' };
+  if (typeof image === 'string') return { url: image, alt: '' };
+  return undefined;
+};
+const summaryOf = (actualite: (typeof actualites)[number]) =>
+  actualite.acf?.resume || stripHtml(actualite.excerpt?.rendered || actualite.content?.rendered || '');
+const dateOf = (actualite: (typeof actualites)[number]) =>
+  actualite.acf?.date_actualite || new Date(actualite.date).toLocaleDateString('fr-FR');
+
+const now = Date.now();
+const upcoming = events.filter((event) => isEventUpcoming(event, now));
+const agenda = (upcoming.length > 0 ? upcoming : [...events].reverse()).slice(0, 3);
+
+const projectStatus = (project: (typeof projects)[number]) => projectDetails(project).statut || '';
+const ongoing = projects.filter((project) => /cours/i.test(projectStatus(project)));
+const highlightedProjects = (ongoing.length > 0 ? ongoing : projects).slice(0, 3);
+
+const quickLinks = [
+  { href: '/services/', label: 'Démarches & services', text: 'État civil, attestations, autorisations', icon: 'file' },
+  { href: '/conseil/', label: 'Conseil municipal', text: 'Élus, commissions et sessions', icon: 'users' },
+  { href: '/transparence/documents/', label: 'Documents publics', text: 'Délibérations, arrêtés, budgets', icon: 'archive' },
+  { href: '/projets/', label: 'Projets de la commune', text: 'Chantiers et réalisations', icon: 'build' },
+  { href: '/villages/', label: 'Villages & quartiers', text: 'Découvrir le territoire', icon: 'map' },
+  { href: '/contact/', label: 'Contacter la mairie', text: 'Horaires, adresse, téléphone', icon: 'phone' },
+];
+
+const icons: Record<string, string> = {
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6 6 0 0 1 3.5 6"/>',
+  archive: '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/>',
+  build: '<path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/>',
+  map: '<path d="m9 4-6 2.5v13L9 17l6 2.5 6-2.5v-13L15 6.5z"/><path d="M9 4v13M15 6.5v13"/>',
+  phone: '<path d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 12l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 5a2 2 0 0 1 2-2"/>',
+};
+
+const keyFigures = [
+  { value: zones.length, label: 'villages et zones' },
+  { value: members.length, label: 'conseillers municipaux' },
+  { value: services.length, label: 'services municipaux' },
+  { value: projects.length, label: 'projets suivis' },
+].filter((figure) => figure.value > 0);
+---
+<Base title="Accueil">
+  {latestAlert && (
+    <div class="home-alert" role="status">
+      <div class="container home-alert-inner">
+        <span class={`home-alert-badge${latestAlert.alerte?.priorite === 'urgent' ? ' home-alert-badge--urgent' : ''}`}>{({ urgent: 'Urgent', important: 'Important' } as Record<string, string>)[latestAlert.alerte?.priorite ?? ''] ?? 'Information'}</span>
+        <p set:html={latestAlert.title.rendered}></p>
+        <a href="/participer/">En savoir plus <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  )}
+
+  <section class="home-hero" aria-labelledby="home-title">
+    <div class="home-hero-sun" aria-hidden="true"></div>
+    <div class="container home-hero-inner">
+      <div class="home-hero-copy">
+        <p class="home-hero-kicker"><span class="home-flag" aria-hidden="true"></span>République du Sénégal · Pôle Sud · Région de Ziguinchor</p>
+        <h1 id="home-title">Bienvenue à <span>la Mairie</span></h1>
+        <p class="home-hero-motto">« Unie par l’eau, forte par ses villages »</p>
+        <p class="home-hero-intro">{heroIntro}</p>
+        <form class="home-search" action="/recherche/" method="get" role="search">
+          <label class="visually-hidden" for="home-search-input">Rechercher sur le portail</label>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="home-search-input" name="q" type="search" placeholder="Une démarche, un service, un village…" autocomplete="off" />
+          <button type="submit">Rechercher</button>
+        </form>
+        <p class="home-search-hints">
+          Recherches fréquentes :
+          <a href="/recherche/?q=état civil">État civil</a>
+          <a href="/recherche/?q=certificat">Certificat</a>
+          <a href="/recherche/?q=marché">Marchés publics</a>
+        </p>
+      </div>
+      <div class="home-hero-medallion">
+        <img src="/images/logo-kafountine.png" alt="Logo de la commune de Kafountine" width="329" height="420" />
+      </div>
+    </div>
+    <svg class="home-hero-waves" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 64c120 28 240 42 360 34S600 50 720 46s240 18 360 30 240 10 360-12v56H0z" fill="rgb(255 255 255 / 8%)"/>
+      <path d="M0 86c160-30 320-40 480-22s320 40 480 30 320-34 480-26v52H0z" fill="var(--paper)"/>
+    </svg>
+  </section>
+
+  <section class="home-quick" aria-label="Accès rapides">
+    <div class="container">
+      <ul class="home-quick-grid">
+        {quickLinks.map((link) => (
+          <li>
+            <a class="home-quick-card" href={link.href}>
+              <span class="home-quick-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" set:html={icons[link.icon]}></svg>
+              </span>
+              <strong>{link.label}</strong>
+              <span>{link.text}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section mayor-section" aria-labelledby="mayor-title">
+    <div class="container mayor-grid">
+      <div class="mayor-copy">
+        <p class="eyebrow">MESSAGE DE LA MAIRIE</p>
+        <h2 id="mayor-title">Le mot du maire</h2>
+        <blockquote>
+          <p>Chères citoyennes, chers citoyens,</p>
+          <p>Bienvenue sur le portail officiel de la commune de Kafountine. Cet espace a été conçu pour vous rapprocher de la mairie, faciliter l’accès aux démarches et partager les informations qui font vivre notre commune.</p>
+          <p>Avec l’ensemble du Conseil municipal, nous poursuivons une action fondée sur l’écoute, la transparence et le service de l’intérêt général.</p>
+        </blockquote>
+        <div class="mayor-signature">
+          <strong>David DIATTA</strong>
+          <span>Maire de la commune de Kafountine</span>
+        </div>
+        <a class="text-link" href="/conseil/elus/david-diatta/">Découvrir le profil du maire <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="mayor-portrait-wrap">
+        <img class="mayor-portrait" src="/david-diatta-nettoyee.png" alt="M. David DIATTA, maire de la commune de Kafountine" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section home-news" aria-labelledby="actualites-title">
+    <div class="container home-news-grid">
+      <div class="home-news-main">
+        <div class="home-heading">
+          <h2 id="actualites-title">Actualités</h2>
+          <a class="text-link" href="/actualites/">Toutes les actualités <span aria-hidden="true">→</span></a>
+        </div>
+        {featured ? (
+          <>
+            <a class="home-featured" href={`/actualites/${featured.slug}/`}>
+              {imageOf(featured)?.url ? (
+                <img src={imageOf(featured)?.url} alt={imageOf(featured)?.alt} loading="eager" />
+              ) : <div class="home-featured-placeholder" aria-hidden="true"></div>}
+              <div class="home-featured-body">
+                <span class="home-tag">À la une · {dateOf(featured)}</span>
+                <h3 set:html={featured.title.rendered}></h3>
+                {summaryOf(featured) && <p>{summaryOf(featured)}</p>}
+              </div>
+            </a>
+            {otherNews.length > 0 && (
+              <ul class="home-news-list">
+                {otherNews.map((actualite) => (
+                  <li>
+                    <a href={`/actualites/${actualite.slug}/`}>
+                      {imageOf(actualite)?.url && <img src={imageOf(actualite)?.url} alt="" loading="lazy" />}
+                      <span>
+                        <small>{dateOf(actualite)}</small>
+                        <strong set:html={actualite.title.rendered}></strong>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        ) : (
+          <p class="home-empty">Les actualités de la commune seront publiées ici prochainement.</p>
+        )}
+      </div>
+
+      <aside class="home-agenda" aria-labelledby="agenda-title">
+        <div class="home-heading">
+          <h2 id="agenda-title">Agenda</h2>
+          <a class="text-link" href="/participer/">Tout l’agenda <span aria-hidden="true">→</span></a>
+        </div>
+        {agenda.length > 0 ? (
+          <ul>
+            {agenda.map((event) => (
+              <li>
+                <a href={`/agenda/${event.slug}/`}>
+                  <span class="home-date"><strong>{eventDay(event)}</strong>{eventMonth(event)}</span>
+                  <span set:html={event.title.rendered}></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="home-empty">Aucun événement programmé pour le moment.</p>
+        )}
+        <div class="home-hours">
+          <h3>Horaires de la mairie</h3>
+          <dl>
+            {settings.hours.map((entry) => <div><dt>{entry.day}</dt><dd>{entry.value}</dd></div>)}
+          </dl>
+          <a class="text-link" href="/contact/">Coordonnées complètes <span aria-hidden="true">→</span></a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {keyFigures.length > 0 && (
+    <section class="home-figures" aria-label="Kafountine en chiffres">
+      <div class="container home-figures-grid">
+        <p class="home-figures-title"><small>Notre territoire</small>Kafountine en chiffres</p>
+        {keyFigures.map((figure) => (
+          <div><strong>{figure.value}</strong><span>{figure.label}</span></div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {highlightedProjects.length > 0 && (
+    <section class="section home-projects" aria-labelledby="projets-title">
+      <div class="container">
+        <div class="home-heading">
+          <h2 id="projets-title">Les projets de la commune</h2>
+          <a class="text-link" href="/projets/">Tous les projets <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="home-project-grid">
+          {highlightedProjects.map((project) => (
+            <a class="home-project-card" href={`/projets/${project.slug}/`}>
+              {projectStatus(project) && <span class="home-tag">{projectStatus(project)}</span>}
+              <h3 set:html={project.title.rendered}></h3>
+              <p>{stripHtml(project.excerpt?.rendered || project.content?.rendered || '').slice(0, 140)}</p>
+              <span class="text-link">Suivre le projet <span aria-hidden="true">→</span></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="home-cta" aria-labelledby="participer-title">
+    <div class="container home-cta-inner">
+      <div>
+        <h2 id="participer-title">Participez à la vie de votre commune</h2>
+        <p>Suivez les décisions du conseil, consultez les documents publics et faites entendre votre voix.</p>
+      </div>
+      <div class="home-cta-actions">
+        <a class="button home-button-gold" href="/participer/">Participer <span aria-hidden="true">→</span></a>
+        <a class="button home-button-outline" href="/transparence/">Transparence</a>
+      </div>
+    </div>
+  </section>
+</Base>

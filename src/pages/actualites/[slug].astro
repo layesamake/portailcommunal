@@ -1,0 +1,573 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPortalActualites, stripHtml, type PortalActualite } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const actualites = await getPortalActualites();
+  return actualites.map((actualite) => ({
+    params: { slug: actualite.slug },
+    props: {
+      actualite,
+      recentes: actualites
+        .filter((item) => item.id !== actualite.id)
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .slice(0, 5),
+    },
+  }));
+}
+
+interface Props {
+  actualite: PortalActualite;
+  recentes: PortalActualite[];
+}
+
+const { actualite, recentes } = Astro.props;
+function imageInfo(item: PortalActualite) {
+  const image = item.acf?.image_principale;
+  return {
+    url: typeof image === 'string' ? image : image && typeof image === 'object' ? image.url : undefined,
+    alt: image && typeof image === 'object' ? image.alt || '' : '',
+  };
+}
+function dateLabel(item: PortalActualite) {
+  const raw = item.acf?.date_actualite || item.date;
+  const date = new Date(raw);
+  return Number.isNaN(date.getTime()) ? raw : date.toLocaleDateString('fr-FR', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  });
+}
+const image = imageInfo(actualite);
+const title = stripHtml(actualite.title.rendered);
+const description = actualite.acf?.resume || stripHtml(actualite.excerpt?.rendered || '');
+const gallery = (actualite.acf?.galerie_images || []).flatMap((item) => {
+  const url = typeof item === 'string' ? item : typeof item === 'object' && item ? item.url : '';
+  return url ? [{ url, alt: typeof item === 'object' && item ? item.alt || '' : '' }] : [];
+});
+const shareUrl = `https://communekafountine.com/actualites/${encodeURIComponent(actualite.slug)}/`;
+const url = encodeURIComponent(shareUrl);
+const encodedTitle = encodeURIComponent(title);
+const shares = [
+  { label: 'WhatsApp', href: `https://wa.me/?text=${encodedTitle}%20${url}` },
+  { label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${url}` },
+  { label: 'X', href: `https://twitter.com/intent/tweet?url=${url}&text=${encodedTitle}` },
+  { label: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${url}` },
+];
+---
+<Base title={title} description={description || title}>
+  <div class="container article-layout">
+    <div class="article-main">
+      <a class="article-back" href="/actualites/">← Toutes les actualités</a>
+      <header class="article-header">
+        <p class="article-category">Actualité de la commune</p>
+        <h1 set:html={actualite.title.rendered}></h1>
+        {description && <p class="article-lead">{description}</p>}
+        <div class="article-byline">
+          <time datetime={actualite.date}>{dateLabel(actualite)}</time>
+          {actualite.acf?.auteur_service && <span>{actualite.acf.auteur_service}</span>}
+          {actualite.acf?.lieu && <span>{actualite.acf.lieu}</span>}
+        </div>
+        <div class="article-sharing" aria-label="Partager cet article">
+          <span>Partager :</span>
+          {shares.map((share) => <a href={share.href} target="_blank" rel="noopener noreferrer">{share.label}</a>)}
+          <button type="button" data-copy-article data-url={shareUrl}>Copier le lien</button>
+          <span class="article-copy-status" role="status" aria-live="polite"></span>
+        </div>
+      </header>
+      {image.url && <figure class="article-cover"><img src={image.url} alt={image.alt || title} fetchpriority="high" /></figure>}
+      <article class="article-body cms-content" set:html={actualite.content?.rendered || ''}></article>
+      {gallery.length > 0 && <section class="article-gallery" aria-label="Galerie de l’actualité">
+        <h2>Galerie</h2>
+        <div class="news-gallery gallery-grid">{gallery.map((item, index) =>
+          <button class="gallery-thumb" type="button" data-gallery-index={index} data-src={item.url}
+            data-alt={item.alt || `Photo ${index + 1} de l’article`}
+            aria-label={`Agrandir la photo ${index + 1} sur ${gallery.length}`} aria-haspopup="dialog">
+            <img src={item.url} alt={item.alt} loading="lazy" />
+            <span aria-hidden="true" class="gallery-zoom-icon">⌕</span>
+          </button>
+        )}</div>
+        <dialog class="gallery-dialog" aria-label="Visionneuse de photos">
+          <div class="gallery-toolbar">
+            <span class="gallery-count" aria-live="polite"></span>
+            <div class="gallery-tools">
+              <button type="button" data-zoom-out aria-label="Réduire">−</button>
+              <button type="button" data-zoom-reset aria-label="Réinitialiser le zoom">100 %</button>
+              <button type="button" data-zoom-in aria-label="Agrandir">+</button>
+              <button type="button" data-gallery-close aria-label="Fermer">×</button>
+            </div>
+          </div>
+          <div class="gallery-stage">
+            <img class="gallery-full" alt="" draggable="false" />
+          </div>
+          <button class="gallery-prev" type="button" aria-label="Photo précédente">‹</button>
+          <button class="gallery-next" type="button" aria-label="Photo suivante">›</button>
+        </dialog>
+      </section>}
+      {actualite.acf?.source_externe && <p><a class="text-link" href={actualite.acf.source_externe}>Consulter la source externe ↗</a></p>}
+      {actualite.acf?.video_url && <p><a class="button button-secondary" href={actualite.acf.video_url}>Voir la vidéo ↗</a></p>}
+    </div>
+    <aside class="article-sidebar" aria-label="Autres actualités">
+      <h2>Dernières infos</h2>
+      {recentes.length > 0 ? <div class="article-related-list">
+        {recentes.map((item) => {
+          const published = new Date(item.date);
+          const time = Number.isNaN(published.getTime()) ? '' : published.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+          return <a class="article-related" href={`/actualites/${item.slug}/`}>
+            <time datetime={item.date}>{time}</time>
+            <div><span class="related-category">Commune</span><h3 set:html={item.title.rendered}></h3></div>
+          </a>;
+        })}
+      </div> : <p>Aucune autre actualité pour le moment.</p>}
+      <a class="article-all" href="/actualites/">Voir toutes les actualités →</a>
+    </aside>
+  </div>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.article-gallery').forEach((gallery) => {
+    const thumbs = Array.from(gallery.querySelectorAll<HTMLButtonElement>('.gallery-thumb'));
+    const dialog = gallery.querySelector<HTMLDialogElement>('.gallery-dialog');
+    const stage = gallery.querySelector<HTMLElement>('.gallery-stage');
+    const image = gallery.querySelector<HTMLImageElement>('.gallery-full');
+    const count = gallery.querySelector<HTMLElement>('.gallery-count');
+    const reset = gallery.querySelector<HTMLButtonElement>('[data-zoom-reset]');
+    if (!dialog || !stage || !image || !count || !reset || !thumbs.length) return;
+    let index = 0, scale = 1, x = 0, y = 0;
+    const pointers = new Map<number, { x: number; y: number }>();
+    let startX = 0, lastX = 0, lastY = 0, pinch = 0, moved = false;
+    const clamp = () => {
+      const maxX = Math.max(0, (image.clientWidth * scale - stage.clientWidth) / 2);
+      const maxY = Math.max(0, (image.clientHeight * scale - stage.clientHeight) / 2);
+      x = Math.max(-maxX, Math.min(maxX, x));
+      y = Math.max(-maxY, Math.min(maxY, y));
+      image.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+      stage.classList.toggle('is-zoomed', scale > 1);
+      reset.textContent = `${Math.round(scale * 100)} %`;
+      const out = gallery.querySelector<HTMLButtonElement>('[data-zoom-out]');
+      const plus = gallery.querySelector<HTMLButtonElement>('[data-zoom-in]');
+      if (out) out.disabled = scale <= 1;
+      if (plus) plus.disabled = scale >= 4;
+    };
+    const zoom = (value: number) => { scale = Math.max(1, Math.min(4, value)); clamp(); };
+    const show = (next: number) => {
+      index = (next + thumbs.length) % thumbs.length;
+      const thumb = thumbs[index];
+      image.src = thumb.dataset.src || '';
+      image.alt = thumb.dataset.alt || '';
+      count.textContent = `${index + 1} / ${thumbs.length}`;
+      scale = 1; x = 0; y = 0; clamp();
+    };
+    thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => {
+      show(i);
+      dialog.showModal();
+      clamp();
+    }));
+    image.addEventListener('load', clamp);
+    window.addEventListener('resize', () => { if (dialog.open) clamp(); });
+    gallery.querySelector('[data-gallery-close]')?.addEventListener('click', () => dialog.close());
+    gallery.querySelector('.gallery-prev')?.addEventListener('click', () => show(index - 1));
+    gallery.querySelector('.gallery-next')?.addEventListener('click', () => show(index + 1));
+    gallery.querySelector('[data-zoom-in]')?.addEventListener('click', () => zoom(scale + .5));
+    gallery.querySelector('[data-zoom-out]')?.addEventListener('click', () => zoom(scale - .5));
+    reset.addEventListener('click', () => { x = 0; y = 0; zoom(1); });
+    dialog.addEventListener('close', () => {
+      pointers.clear();
+      image.removeAttribute('src');
+      thumbs[index]?.focus();
+    });
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); show(index - 1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); show(index + 1); }
+      if (event.key === '+' || event.key === '=') { event.preventDefault(); zoom(scale + .5); }
+      if (event.key === '-') { event.preventDefault(); zoom(scale - .5); }
+    });
+    stage.addEventListener('dblclick', () => { x = 0; y = 0; zoom(scale > 1 ? 1 : 2); });
+    const distance = () => {
+      const [a, b] = Array.from(pointers.values());
+      return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+    };
+    stage.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      stage.setPointerCapture(event.pointerId);
+      if (pointers.size === 1) {
+        startX = lastX = event.clientX; lastY = event.clientY; moved = false;
+      } else { pinch = distance(); moved = true; }
+    });
+    stage.addEventListener('pointermove', (event) => {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointers.size >= 2) {
+        const next = distance();
+        if (pinch && next) zoom(scale * next / pinch);
+        pinch = next; moved = true;
+      } else {
+        if (Math.abs(event.clientX - startX) > 12) moved = true;
+        if (scale > 1) {
+          x += event.clientX - lastX; y += event.clientY - lastY; clamp();
+        }
+        lastX = event.clientX; lastY = event.clientY;
+      }
+    });
+    const endPointer = (event: PointerEvent) => {
+      if (!pointers.has(event.pointerId)) return;
+      if (event.type === 'pointerup' && pointers.size === 1 && scale === 1 && moved && event.pointerType === 'touch') {
+        const delta = event.clientX - startX;
+        if (Math.abs(delta) > 55) show(index + (delta < 0 ? 1 : -1));
+      }
+      pointers.delete(event.pointerId);
+      pinch = 0;
+      if (pointers.size === 1) {
+        const remaining = Array.from(pointers.values())[0];
+        startX = lastX = remaining.x; lastY = remaining.y; moved = true;
+      }
+    };
+    stage.addEventListener('pointerup', endPointer);
+    stage.addEventListener('pointercancel', endPointer);
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-article]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const status = button.parentElement?.querySelector('.article-copy-status');
+      try {
+        await navigator.clipboard.writeText(button.dataset.url || location.href);
+        if (status) status.textContent = 'Lien copié.';
+      } catch {
+        if (status) status.textContent = 'Copie indisponible. Copiez l’adresse depuis la barre du navigateur.';
+      }
+    });
+  });
+</script>
+
+<style is:global>
+.article-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 310px);
+  align-items: start;
+  gap: clamp(28px, 4vw, 60px);
+  padding-block: 40px 80px;
+}
+
+.article-main { min-width: 0; }
+.article-back, .article-all {
+  color: var(--blue);
+  font-size: var(--body-size-s);
+  font-weight: 600;
+}
+.article-back:hover, .article-all:hover { text-decoration: underline; }
+.article-header { margin-top: 28px; }
+.article-category {
+  margin: 0 0 12px;
+  color: var(--blue);
+  font-size: var(--title-subtitle);
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.article-header h1 {
+  margin: 0 0 18px;
+  font-size: var(--title-size-1);
+  overflow-wrap: anywhere;
+}
+.article-lead {
+  margin: 0 0 18px;
+  color: var(--ink);
+  font-size: var(--body-size-l);
+  line-height: var(--line-height-body);
+  font-weight: 500;
+}
+.article-byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-bottom: 24px;
+  color: var(--muted);
+  font-size: var(--body-size-s);
+}
+.article-cover { margin: 0 0 20px; }
+.article-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 540px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.article-sharing {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 0;
+  margin-bottom: 24px;
+  border-block: 1px solid var(--line);
+  font-size: var(--body-size-s);
+}
+.article-sharing > span:first-child { margin-right: 4px; font-weight: 700; color: var(--navy); }
+.article-sharing a, .article-sharing button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--navy);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.article-sharing a:hover, .article-sharing button:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.article-sharing :focus-visible, .article-related:focus-visible, .article-back:focus-visible, .article-all:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.article-copy-status { color: var(--muted); }
+.article-body {
+  color: var(--ink);
+  font-size: var(--body-size-m);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.article-body p { margin: 0 0 1.2em; }
+.article-body img { max-width: 100%; height: auto; }
+.article-body h2, .article-body h3 { margin-top: 1.4em; }
+.article-gallery { margin-top: 32px; }
+.article-sidebar {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+.article-sidebar h2 {
+  margin: 0 0 12px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid var(--blue);
+  font-size: var(--title-size-5);
+}
+.article-related-list { display: grid; }
+.article-related {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.article-related img {
+  flex: 0 0 76px;
+  width: 76px;
+  height: 62px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.article-related time { color: var(--muted); font-size: var(--body-size-s); }
+.article-related h3 {
+  margin: 4px 0 0;
+  font-size: var(--title-size-6);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.article-related:hover h3 { color: var(--blue); }
+.article-all { display: inline-block; margin-top: 16px; }
+
+@media (max-width: 820px) {
+  .article-layout { grid-template-columns: minmax(0, 1fr); padding-block: 24px 48px; }
+  .article-sidebar { margin-top: 8px; }
+}
+
+
+/* Couleurs des réseaux de partage */
+.article-sharing a[href*="facebook.com"] { background: #0866ff; border-color: #0866ff; color: #fff; }
+.article-sharing a[href*="wa.me"] { background: #25d366; border-color: #25d366; color: #092617; }
+.article-sharing a[href*="twitter.com"] { background: #000; border-color: #000; color: #fff; }
+.article-sharing a[href*="linkedin.com"] { background: #0a66c2; border-color: #0a66c2; color: #fff; }
+.article-sharing a[href]:hover { filter: brightness(.92); text-decoration: underline; }
+/* En-tête éditorial et fil des dernières informations */
+.article-header { margin: 24px 0 28px; }
+.article-category { color: #c51230; letter-spacing: .045em; margin-bottom: 8px; }
+.article-header h1 {
+  font-size: var(--title-size-2);
+  line-height: 1.18;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: #17252d;
+}
+.article-lead {
+  background: #e0f1f8;
+  border-left: 5px solid #e11936;
+  border-radius: 0 10px 10px 0;
+  color: #12364a;
+  padding: clamp(16px, 2vw, 28px);
+  font-size: var(--title-size-6);
+  font-weight: 700;
+  line-height: 1.5;
+  margin-bottom: 22px;
+}
+.article-byline { margin-bottom: 14px; }
+.article-sharing { border: 0; padding: 0; margin: 0; gap: 10px; }
+.article-sharing a, .article-sharing button {
+  border-radius: 999px;
+  min-height: 40px;
+  padding: 8px 16px;
+  font-weight: 700;
+}
+.article-sharing > span:first-child { font-weight: 500; color: var(--muted); }
+.article-sidebar {
+  background: #fff;
+  padding: 18px 16px;
+  border: 0;
+  border-radius: 0;
+}
+.article-sidebar h2 {
+  color: #17252d;
+  text-transform: uppercase;
+  font-size: var(--title-size-6);
+  line-height: 1.25;
+  border-bottom: 3px solid #e11936;
+  padding-bottom: 10px;
+  margin: 0;
+}
+.article-related {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 10px;
+  padding: 16px 0;
+}
+.article-related time { color: #c51230; font-size: var(--body-size-s); font-weight: 700; }
+.related-category {
+  color: #086688;
+  font-size: var(--title-subtitle);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.article-related h3 {
+  color: #17252d;
+  font-family: var(--font-family-body);
+  font-size: var(--body-size-l);
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1.3vw, 16px);
+}
+.gallery-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e6edf0;
+  cursor: zoom-in;
+}
+.gallery-thumb img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform .2s ease;
+}
+.gallery-thumb:hover img { transform: scale(1.035); }
+.gallery-thumb:focus-visible, .gallery-dialog button:focus-visible {
+  outline: 3px solid #f4b544;
+  outline-offset: 3px;
+}
+.gallery-zoom-icon {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #102c40cf;
+  color: white;
+  font-size: 24px;
+  line-height: 1;
+}
+.gallery-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #101820;
+  color: #fff;
+  overflow: hidden;
+}
+.gallery-dialog::backdrop { background: #101820; }
+.gallery-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+body:has(.gallery-dialog[open]) { overflow: hidden; }
+.gallery-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px clamp(12px, 3vw, 32px);
+}
+.gallery-tools { display: flex; gap: 6px; align-items: center; }
+.gallery-dialog button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 6px 12px;
+  border: 1px solid #ffffff50;
+  border-radius: 8px;
+  background: #ffffff16;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.gallery-dialog button:hover { background: #ffffff30; }
+.gallery-dialog button:disabled { opacity: .45; cursor: default; }
+.gallery-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+.gallery-full {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  transform-origin: center;
+  pointer-events: none;
+}
+.gallery-stage.is-zoomed { cursor: grab; }
+.gallery-stage.is-zoomed:active { cursor: grabbing; }
+.gallery-prev, .gallery-next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  font-size: 28px !important;
+}
+.gallery-prev { left: 8px; }
+.gallery-next { right: 8px; }
+@media (max-width: 480px) {
+  .gallery-tools { gap: 4px; }
+  .gallery-dialog button { min-width: 38px; min-height: 40px; padding: 4px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-thumb img { transition: none; }
+}
+</style>

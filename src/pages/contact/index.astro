@@ -1,0 +1,139 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/council.css';
+import '../../styles/contact.css';
+import { getPortalSettings } from '../../lib/content';
+
+const settings = await getPortalSettings();
+
+// Coordonnées publiées depuis le CMS (Réglages du portail) : une correction dans WordPress suffit.
+const phoneDigits = settings.telephone.replace(/[^\d+]/g, '');
+const hasPhone = /^\+?\d{6,}$/.test(phoneDigits);
+const formatPhone = (value: string) => {
+  const match = value.match(/^\+221(\d{2})(\d{3})(\d{2})(\d{2})$/);
+  return match ? `+221 ${match.slice(1).join(' ')}` : value;
+};
+const phoneLabel = hasPhone ? formatPhone(phoneDigits) : settings.telephone;
+const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.email);
+
+const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+const hours = settings.hours.map((entry) => ({ day: capitalize(entry.day), value: entry.value.replace(/\s*[—–-]\s*/, ' – ') }));
+
+const mapUrl = 'https://www.openstreetmap.org/export/embed.html?bbox=-16.800%2C12.900%2C-16.700%2C12.960&layer=mapnik';
+const mapLink = 'https://www.openstreetmap.org/search?query=Kafountine%2C%20S%C3%A9n%C3%A9gal';
+
+const shortcuts = [
+  { label: 'Services et démarches', text: 'État civil, attestations, pièces à fournir.', href: '/services/' },
+  { label: 'La mairie', text: 'Organisation et équipe municipale.', href: '/mairie/' },
+  { label: 'Conseil communal', text: 'Élus, commissions et sessions.', href: '/conseil/' },
+  { label: 'Participer', text: 'Proposer une idée, signaler un besoin.', href: '/participer/' },
+];
+---
+<Base title="Contact" description={`Adresse, téléphone, e-mail et horaires d’ouverture de la mairie de Kafountine.`}>
+  <div class="cc-page">
+    <div class="cc-shell">
+      <a class="cc-back" href="/">← Accueil</a>
+
+      <section class="cc-hero ct-hero" aria-labelledby="ct-title">
+        <div class="cc-hero-copy">
+          <p class="cc-kicker">{settings.denomination}</p>
+          <h1 id="ct-title">Contacter la mairie</h1>
+          <p>Adresse, téléphone, e-mail et horaires d’ouverture des services municipaux de Kafountine.</p>
+          <nav class="cc-hero-links" aria-label="Sections de la page">
+            <a href="#ct-coordonnees">Coordonnées</a>
+            <a href="#ct-horaires">Horaires</a>
+            <a href="#ct-acces">Accès</a>
+          </nav>
+        </div>
+      </section>
+
+      <section class="cc-panel" id="ct-coordonnees" aria-labelledby="ct-coord-title">
+        <p class="cc-section-kicker">Nous joindre</p>
+        <h2 id="ct-coord-title">Coordonnées de la mairie</h2>
+        <p class="cc-intro">Les services municipaux vous accueillent et vous répondent pendant les heures d’ouverture.</p>
+
+        <!-- Icônes : Lucide (licence ISC) et Simple Icons (Facebook, CC0), via shadcn.io/icons. -->
+        <div class="ct-grid">
+          <article class="ct-card">
+            <span class="ct-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+            </span>
+            <p class="ct-label">Adresse</p>
+            <p class="ct-value">{settings.address}</p>
+            <p class="ct-note">Kafountine, département de Bignona, Sénégal</p>
+          </article>
+
+          <article class="ct-card">
+            <span class="ct-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>
+            </span>
+            <p class="ct-label">Téléphone</p>
+            {hasPhone
+              ? <a class="ct-value ct-link" href={`tel:${phoneDigits}`}>{phoneLabel}</a>
+              : <p class="ct-value">{phoneLabel}</p>}
+            <p class="ct-note">Standard de la mairie</p>
+          </article>
+
+          <article class="ct-card">
+            <span class="ct-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+            </span>
+            <p class="ct-label">E-mail</p>
+            {hasEmail
+              ? <a class="ct-value ct-link" href={`mailto:${settings.email}`}>{settings.email}</a>
+              : <p class="ct-value">{settings.email}</p>}
+            <p class="ct-note">Réponse pendant les jours ouvrables</p>
+          </article>
+
+          <article class="ct-card">
+            <span class="ct-icon" aria-hidden="true">
+              <svg class="icon-brand" viewBox="0 0 24 24"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>
+            </span>
+            <p class="ct-label">Facebook</p>
+            <a class="ct-value ct-link" href={settings.facebook} target="_blank" rel="noopener">Commune de Kafountine</a>
+            <p class="ct-note">Actualités et annonces de la mairie</p>
+          </article>
+        </div>
+      </section>
+
+      <div class="ct-columns">
+        <section class="cc-panel" id="ct-horaires" aria-labelledby="ct-hours-title">
+          <p class="cc-section-kicker">Accueil du public</p>
+          <h2 id="ct-hours-title">Horaires d’ouverture</h2>
+          <dl class="ct-hours">
+            {hours.map((entry) => (
+              <div>
+                <dt>{entry.day}</dt>
+                <dd>{entry.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="ct-small">Pensez à vérifier les jours fériés avant de vous déplacer.</p>
+        </section>
+
+        <section class="cc-panel" id="ct-acces" aria-labelledby="ct-map-title">
+          <p class="cc-section-kicker">Se rendre à la mairie</p>
+          <h2 id="ct-map-title">Accès</h2>
+          <div class="ct-map">
+            <iframe src={mapUrl} title="Carte de Kafountine" loading="lazy" referrerpolicy="no-referrer"></iframe>
+          </div>
+          <p class="ct-small">{settings.address}. <a href={mapLink} target="_blank" rel="noopener">Ouvrir la carte en grand ↗</a></p>
+        </section>
+      </div>
+
+      <section class="cc-panel" aria-labelledby="ct-short-title">
+        <p class="cc-section-kicker">Avant de vous déplacer</p>
+        <h2 id="ct-short-title">Trouver la bonne information</h2>
+        <div class="cc-commission-grid ct-shortcuts">
+          {shortcuts.map((item) => (
+            <a class="cc-commission" href={item.href}>
+              <h3>{item.label}</h3>
+              <div class="cc-commission-content"><p>{item.text}</p></div>
+              <span class="cc-more">Consulter →</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>

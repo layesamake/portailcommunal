@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPortalServices } from '../../lib/content';
+
+const services = await getPortalServices();
+const servicesBySlug = new Map(services.map((service) => [service.slug, service]));
+// Le CMS publie les fiches sans rattachement. Les groupes suivent l’organigramme communal.
+const groups = [
+  { title: 'Mairie et cabinet du maire', slugs: ['mairie', 'cabinet-du-maire'] },
+  {
+    title: 'Secrétariat et services rattachés',
+    slugs: ['secretariat-et-services-rattaches', 'courrier-et-archives', 'bureau-courrier', 'asp', 'bibliothecaires', 'veilleurs-de-nuit', 'radio-communautaire'],
+  },
+  {
+    title: 'Administration générale et finances',
+    slugs: ['division-administration-generale-et-des-finances', 'bureau-finances-budget-et-comptabilite-des-matieres', 'agents-recouvrements'],
+  },
+  {
+    title: 'Services techniques',
+    slugs: ['division-des-services-techniques', 'bureau-planification-etudes-et-controle', 'bureau-voirie-reseaux-entretien-et-maintenance', 'bureau-patrimoine-domaines-amenagement-urbain-et-cadre-de-vie', 'agents-nettoiement', 'techniciens-de-surface'],
+  },
+  { title: 'État civil', slugs: ['division-etat-civil', 'bureau-etat-civil', 'agents-etat-civil'] },
+];
+const groupedSlugs = new Set(groups.flatMap(({ slugs }) => slugs));
+const directory = [
+  ...groups.map(({ title, slugs }) => ({
+    title,
+    entries: slugs.flatMap((slug) => {
+      const service = servicesBySlug.get(slug);
+      return service ? [service] : [];
+    }),
+  })),
+  { title: 'Autres services', entries: services.filter(({ slug }) => !groupedSlugs.has(slug)) },
+].filter(({ entries }) => entries.length > 0);
+---
+<Base title="Organisation administrative" description="Les divisions, bureaux et services de la mairie de Kafountine.">
+  <section class="page-hero">
+    <div class="container narrow">
+      <a class="text-link" href="/mairie/">← La mairie</a>
+      <h1>Organisation administrative</h1>
+      <p>Retrouvez les divisions, bureaux et services de la mairie de Kafountine. Ouvrez une fiche pour connaître le rôle du service.</p>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="services-title">
+    <div class="container">
+      <div class="section-heading">
+        <h2 id="services-title">Services de la mairie</h2>
+        <a class="text-link" href="/services/#demarches">Consulter les démarches</a>
+      </div>
+      {services.length > 0 ? (
+        <div class="content-grid service-groups">
+          {directory.map(({ title, entries }) => (
+            <section class="content-card">
+              <h3>{title}</h3>
+              <ul>
+                {entries.map((service) => (
+                  <li><a class="text-link" href={`/services/${service.slug}/`} set:html={service.title.rendered}></a></li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state"><p>Les fiches des services municipaux sont momentanément indisponibles.</p></div>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .service-groups section { border-top: 4px solid var(--primary, #005b96); }
+  .service-groups ul { display: grid; gap: .55rem; margin-bottom: 0; padding-left: 1.1rem; }
+</style>

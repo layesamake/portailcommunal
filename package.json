@@ -1,0 +1,29 @@
+{
+  "name": "kafountine-portail",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1",
+    "build": "astro build",
+    "build:municipal": "astro build --outDir output/municipal-release && node scripts/prepare-municipal-build.mjs output/municipal-release",
+    "preview": "astro preview --host 127.0.0.1",
+    "check": "astro check",
+    "check:cms": "node scripts/check-cms.mjs",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "astro": "^7.5.2",
+    "sanitize-html": "^2.19.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.4",
+    "@playwright/test": "1.64.0",
+    "@types/node": "^22.20.5",
+    "@types/sanitize-html": "^2.16.2",
+    "typescript": "^5.9.0"
+  }
+}

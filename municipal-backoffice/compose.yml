@@ -1,0 +1,68 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: municipal
+      POSTGRES_USER: municipal
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Définir PGPASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U municipal -d municipal"]
+      interval: 5s
+      retries: 12
+    restart: unless-stopped
+  app:
+    build: .
+    environment:
+      MUNICIPAL_ENV: production
+      MUNICIPAL_SECRET_KEY: ${MUNICIPAL_SECRET_KEY:?Définir MUNICIPAL_SECRET_KEY}
+      MUNICIPAL_ALLOWED_HOSTS: admin.communekafountine.sn,communekafountine.sn
+      MUNICIPAL_CSRF_ORIGINS: https://admin.communekafountine.sn,https://communekafountine.sn
+      MUNICIPAL_TRUSTED_PROXY_CIDRS: ${APP_PROXY_CIDR:?Définir APP_PROXY_CIDR}
+      PGHOST: db
+      PGDATABASE: municipal
+      PGUSER: municipal
+      PGPASSWORD: ${PGPASSWORD:?Définir PGPASSWORD}
+      MUNICIPAL_EMAIL_HOST: ${MUNICIPAL_EMAIL_HOST:-}
+      MUNICIPAL_EMAIL_USER: ${MUNICIPAL_EMAIL_USER:-}
+      MUNICIPAL_EMAIL_PASSWORD: ${MUNICIPAL_EMAIL_PASSWORD:-}
+      MUNICIPAL_FROM_EMAIL: ${MUNICIPAL_FROM_EMAIL:-noreply@localhost}
+      MUNICIPAL_CITIZEN_REGISTRATION_ENABLED: ${MUNICIPAL_CITIZEN_REGISTRATION_ENABLED:-false}
+      MUNICIPAL_PUBLIC_BASE_URL: https://communekafountine.sn
+    volumes:
+      - staticfiles:/app/staticfiles
+    networks: [backend]
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  ingress:
+    image: nginx:stable-alpine
+    environment:
+      EDGE_CIDR: ${EDGE_CIDR:?Définir EDGE_CIDR}
+      NGINX_ENVSUBST_FILTER: "^(EDGE_CIDR)$"
+    volumes:
+      - ./deploy/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - staticfiles:/srv/static:ro
+    networks:
+      backend:
+      edge:
+        aliases: [kafountine-admin-ingress]
+    depends_on: [app]
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+networks:
+  backend:
+    internal: true
+  edge:
+    external: true
+    name: ${EDGE_NETWORK:?Définir EDGE_NETWORK}
+volumes:
+  database:
+  staticfiles:

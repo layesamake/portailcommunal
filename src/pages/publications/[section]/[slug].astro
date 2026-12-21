@@ -1,0 +1,19 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { municipalPublications, municipalSections, type MunicipalPublication } from '../../../lib/municipal-publications';
+export function getStaticPaths() {
+  return municipalPublications.map(item => ({
+    params: { section: item.section, slug: item.slug }, props: { item },
+  }));
+}
+const { item } = Astro.props as { item: MunicipalPublication };
+---
+<Base title={item.title} description={item.summary}>
+  <article class="container" style="padding-block: 3rem">
+    <p><a href="/publications/">Publications municipales</a> · {municipalSections[item.section]}</p>
+    <h1>{item.title}</h1>
+    <p>{item.summary}</p>
+    <time datetime={item.published_at}>{new Date(item.published_at).toLocaleDateString('fr-FR', { timeZone: 'Africa/Dakar' })}</time>
+    <div style="white-space: pre-wrap">{item.body}</div>
+  </article>
+</Base>

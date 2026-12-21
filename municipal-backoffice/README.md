@@ -1,0 +1,60 @@
+# Administration municipale du portail .sn
+
+Service indépendant du CMS WordPress .com. Il fournit une administration Django, un espace citoyen et un flux public de publications. Les six sections sont disponibles. Les villages, quartiers et paiements sont exclus.
+
+## Développement local
+
+Depuis ce dossier, avec Python 3.13 ou supérieur
+
+```sh
+python -m venv .venv
+# Activer le venv selon votre système
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py enroll_staff redaction --role Rédacteur
+python manage.py enroll_staff validation --role Validateur
+python manage.py runserver
+```
+
+Ouvrir `http://127.0.0.1:8000/admin/`. L’outil de création demande le mot de passe et affiche une URI TOTP à importer dans une application d’authentification. Cette URI est secrète. Utiliser un terminal privé et ne pas la copier dans les journaux ou les tickets. Créer aussi les rôles `Agent de dossiers` et `Auditeur` selon les besoins.
+
+Le rédacteur crée un brouillon puis le soumet. Un autre agent valide et publie. Une nouvelle version permet de modifier un contenu publié. Les agents voient les données de leur commune. Les citoyens confirment leur adresse et choisissent leur mot de passe à l’activation. En développement, les courriels apparaissent dans le terminal.
+
+## Publication du portail
+
+Le flux public `/api/publications/` contient uniquement les versions publiées de la commune configurée. Depuis la racine du portail Astro, définir `MUNICIPAL_FEED_URL` sur l’URL HTTPS de ce flux, puis exécuter
+
+```sh
+node scripts/sync-municipal-publications.mjs
+```
+
+Construire ensuite avec `npm run build:municipal`. La sortie se trouve dans `output/municipal-release`. Ce traitement retire le module villages du résultat, ajoute une politique CSP avec empreintes des scripts intégrés et génère les pages de publications. Le déploiement de cette sortie et le déclenchement automatique après validation restent à raccorder à une chaîne de publication contrôlée.
+
+Les pages historiques du portail utilisent encore le CMS .com pendant la compilation. Elles ne sont pas administrables depuis ce service. Leur reprise dans la nouvelle base et le remplacement de cette dépendance restent à réaliser. Aucune écriture sur le .com n’est effectuée.
+
+## Production
+
+Le fichier `compose.yml` prévoit PostgreSQL, une application Gunicorn et une entrée Nginx avec limites de débit et de taille. Aucun port de base de données ou d’application n’est exposé sur l’hôte. L’entrée rejoint le réseau privé du reverse proxy existant.
+
+1. Créer un enregistrement DNS A pour `admin.communekafountine.sn` vers le VPS après validation de son utilisation.
+2. Copier `.env.example` vers un fichier `.env` privé. Générer des secrets aléatoires distincts pour Django et PostgreSQL. Les inscriptions citoyennes sont désactivées par défaut. Pour les ouvrir, renseigner le SMTP de la mairie et définir `MUNICIPAL_CITIZEN_REGISTRATION_ENABLED=true`. Ne jamais versionner ces secrets.
+3. Renseigner `EDGE_NETWORK` avec le réseau du proxy, `EDGE_CIDR` avec l’adresse privée du proxy ou un réseau strictement maîtrisé et `APP_PROXY_CIDR` avec le réseau privé de l’entrée Nginx vers l’application. Vérifier les adresses réelles avant démarrage. Les en-têtes d’adresse client sont fiables uniquement depuis ces proxys.
+4. Exécuter `docker compose build`, `docker compose up -d db`, puis `docker compose run --rm app python manage.py migrate` et `docker compose run --rm app python manage.py collectstatic --noinput`.
+5. Créer les comptes avec `docker compose run --rm app python manage.py enroll_staff NOM --role Rédacteur`. Répéter pour un validateur distinct et les agents de dossiers.
+6. Démarrer `docker compose up -d`. Ajouter au Caddy existant les routes décrites dans `deploy/Caddyfile.example`, après sauvegarde et validation de sa configuration. Conserver les autres routes du VPS.
+7. Tester la connexion TOTP, la séparation des rôles, les courriels, les refus d’accès aux dossiers d’autrui et la publication avant ouverture.
+
+## Sécurité et exploitation
+
+- ORM paramétré, échappement des modèles, assainissement HTML des contenus historiques, protection CSRF, cookies sécurisés et CSP.
+- Deuxième facteur obligatoire dans l’administration. Comptes agents nominatifs et validation par une personne distincte.
+- Limites Nginx par adresse et globales, limites applicatives des connexions, taille maximale de 64 Ko et délais d’attente. Les seuils sont à ajuster après essais de charge.
+- Les limites locales ne protègent pas contre une saturation du lien réseau. Activer la protection DDoS du fournisseur et, selon le risque, un service de filtrage en amont. Contrôler les accès directs au VPS et la chaîne de confiance des proxys.
+- Les fichiers téléversés sont désactivés. Leur ajout nécessitera une quarantaine, une analyse antivirus, des limites de format et de taille et un stockage isolé.
+- Sauvegarder PostgreSQL hors du VPS, chiffrer les copies et tester régulièrement une restauration. Restreindre l’accès à la base, qui contient les secrets TOTP et les dossiers citoyens.
+- Planifier `python manage.py prune_limits` et la suppression des sessions expirées avec `python manage.py clearsessions`. Organiser la révocation des comptes, la surveillance et la réponse aux incidents.
+- Les liens d’activation sont valables 24 heures. Éviter de journaliser les paramètres d’URL sur le proxy externe. Définir les durées de conservation et les formalités de protection des données avec la mairie avant ouverture.
+
+## Vérifications
+
+`python manage.py test portal` vérifie notamment le second facteur, l’isolement des communes et des dossiers, la validation des publications, la protection CSRF et les limites de requêtes. Exécuter aussi `python manage.py check --deploy` avec la configuration de production, les tests du proxy et une revue de sécurité indépendante avant ouverture.

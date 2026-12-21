@@ -1,0 +1,142 @@
+from django.contrib import admin, messages
+from django import forms
+from django.db import transaction, IntegrityError
+from django.http import HttpResponseForbidden
+from django.utils import timezone
+from django_otp.admin import OTPAdminSite
+from .models import Municipality, StaffProfile, Content, CitizenCase, AuditEvent
+
+site = OTPAdminSite(name="municipal_admin")
+site.site_header = "Administration municipale"
+site.site_title = "Portail municipal"
+site.index_title = "Gestion du portail"
+
+def municipality_id(user):
+    return StaffProfile.objects.filter(user=user).values_list("municipality_id", flat=True).first()
+
+def record(user, municipality_id, action, reference):
+    AuditEvent.objects.create(actor=user, municipality_id=municipality_id, action=action, object_ref=str(reference))
+
+class ScopedAdmin(admin.ModelAdmin):
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        if request.user.is_superuser:
+            return qs
+        return qs.filter(municipality_id=municipality_id(request.user))
+    def has_add_permission(self, request):
+        return bool((request.user.is_superuser or municipality_id(request.user)) and super().has_add_permission(request))
+    def has_delete_permission(self, request, obj=None):
+        return False
+    def get_exclude(self, request, obj=None):
+        return () if request.user.is_superuser else ("municipality",)
+
+@admin.register(Content, site=site)
+class ContentAdmin(ScopedAdmin):
+    list_display = ("title", "section", "state", "updated_at")
+    list_filter = ("section", "state")
+    search_fields = ("title", "slug")
+    readonly_fields = ("state", "author", "approved_by", "published_at", "updated_at")
+    actions = ("submit_review", "return_draft", "publish", "archive", "new_revision")
+    def get_form(self, request, obj=None, **kwargs):
+        base = super().get_form(request, obj, **kwargs)
+        scope = municipality_id(request.user) if not request.user.is_superuser else None
+        class ScopedContentForm(base):
+            def clean(self):
+                data = super().clean()
+                municipality = scope or getattr(data.get("municipality"), "pk", None)
+                section, slug = data.get("section"), data.get("slug")
+                if municipality and section and slug and self.instance._state.adding:
+                    if Content.objects.filter(municipality_id=municipality, section=section, slug=slug,
+                        state__in=[Content.State.DRAFT, Content.State.REVIEW]).exists():
+                        self.add_error("slug", "Une version de travail existe déjà.")
+                return data
+        return ScopedContentForm
+    def has_change_permission(self, request, obj=None):
+        if obj and obj.state != Content.State.DRAFT:
+            return False
+        return super().has_change_permission(request, obj)
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.author = request.user
+            obj.state = Content.State.DRAFT
+            if not request.user.is_superuser:
+                obj.municipality_id = municipality_id(request.user)
+        super().save_model(request, obj, form, change)
+        record(request.user, obj.municipality_id, "content.update" if change else "content.create", obj.pk)
+    @admin.action(description="Soumettre les brouillons en relecture", permissions=["change"])
+    def submit_review(self, request, queryset):
+        if not request.user.has_perm("portal.review_content"):
+            self.message_user(request, "Permission de relecture requise.", messages.ERROR)
+            return
+        for obj in queryset.filter(state=Content.State.DRAFT):
+            with transaction.atomic():
+                changed = Content.objects.filter(pk=obj.pk, state=Content.State.DRAFT).update(state=Content.State.REVIEW, updated_at=timezone.now())
+                if changed:
+                    record(request.user, obj.municipality_id, "content.review", obj.pk)
+    @admin.action(description="Renvoyer en brouillon", permissions=["view"])
+    def return_draft(self, request, queryset):
+        if not request.user.has_perm("portal.publish_content"):
+            self.message_user(request, "Permission de publication requise.", messages.ERROR)
+            return
+        for obj in queryset.filter(state=Content.State.REVIEW):
+            with transaction.atomic():
+                if Content.objects.filter(pk=obj.pk, state=Content.State.REVIEW).update(state=Content.State.DRAFT, updated_at=timezone.now()):
+                    record(request.user, obj.municipality_id, "content.return", obj.pk)
+    @admin.action(description="Retirer de la publication", permissions=["view"])
+    def archive(self, request, queryset):
+        if not request.user.has_perm("portal.publish_content"):
+            self.message_user(request, "Permission de publication requise.", messages.ERROR)
+            return
+        for obj in queryset.filter(state=Content.State.PUBLISHED):
+            with transaction.atomic():
+                Municipality.objects.select_for_update().get(pk=obj.municipality_id)
+                if Content.objects.filter(pk=obj.pk, state=Content.State.PUBLISHED).update(state=Content.State.ARCHIVED, updated_at=timezone.now()):
+                    record(request.user, obj.municipality_id, "content.archive", obj.pk)
+    @admin.action(description="Valider et publier", permissions=["view"])
+    def publish(self, request, queryset):
+        if not request.user.has_perm("portal.publish_content"):
+            self.message_user(request, "Permission de publication requise.", messages.ERROR)
+            return
+        for candidate in queryset:
+            with transaction.atomic():
+                Municipality.objects.select_for_update().get(pk=candidate.municipality_id)
+                obj = Content.objects.select_for_update().get(pk=candidate.pk)
+                if obj.state != Content.State.REVIEW or obj.author_id == request.user.pk:
+                    self.message_user(request, "Une publication exige une relecture par un autre agent.", messages.WARNING)
+                    continue
+                Content.objects.filter(municipality_id=obj.municipality_id, section=obj.section, slug=obj.slug, state=Content.State.PUBLISHED).update(state=Content.State.ARCHIVED)
+                obj.state = Content.State.PUBLISHED
+                obj.approved_by = request.user
+                obj.published_at = timezone.now()
+                obj.save(update_fields=["state", "approved_by", "published_at", "updated_at"])
+                record(request.user, obj.municipality_id, "content.publish", obj.pk)
+    @admin.action(description="Créer une nouvelle version", permissions=["add"])
+    def new_revision(self, request, queryset):
+        for obj in queryset.filter(state=Content.State.PUBLISHED):
+            try:
+                with transaction.atomic():
+                    rev = Content.objects.create(municipality=obj.municipality, section=obj.section, slug=obj.slug,
+                        title=obj.title, summary=obj.summary, body=obj.body, author=request.user)
+                    record(request.user, obj.municipality_id, "content.revision", rev.pk)
+            except IntegrityError:
+                self.message_user(request, "Une version de travail existe déjà.", messages.WARNING)
+
+@admin.register(CitizenCase, site=site)
+class CaseAdmin(ScopedAdmin):
+    list_display = ("reference", "kind", "state", "created_at")
+    list_filter = ("kind", "state")
+    readonly_fields = ("reference", "municipality", "citizen", "kind", "subject", "description", "created_at", "updated_at")
+    def has_add_permission(self, request):
+        return False
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        record(request.user, obj.municipality_id, "case.update", obj.reference)
+
+@admin.register(AuditEvent, site=site)
+class AuditAdmin(ScopedAdmin):
+    list_display = ("created_at", "action", "object_ref", "actor")
+    readonly_fields = ("municipality", "actor", "action", "object_ref", "created_at")
+    def has_add_permission(self, request):
+        return False
+    def has_change_permission(self, request, obj=None):
+        return False

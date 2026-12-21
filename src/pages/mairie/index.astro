@@ -1,0 +1,169 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPortalSettings } from '../../lib/content';
+
+const settings = await getPortalSettings();
+---
+<Base title="La mairie" description={`Informations pratiques et institutionnelles de ${settings.denomination}.`}>
+  <section class="mairie-hero" aria-labelledby="mairie-title">
+    <div class="container mairie-hero-inner">
+      <div class="mairie-hero-copy">
+        <h1 id="mairie-title">La mairie de <span>Kafountine</span></h1>
+        <p>Découvrez l’organisation de la mairie, retrouvez l’équipe municipale et préparez votre visite.</p>
+        <a class="mairie-hero-action" href="#coordonnees">Coordonnées et horaires <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="mairie-hero-photo">
+        <img src="/images/mairie-kafountine-hero.webp" alt="Participants réunis autour d’une table de travail." width="1080" height="486" fetchpriority="high" />
+      </div>
+    </div>
+  </section>
+
+  <nav class="mairie-navigation" aria-label="Rubriques de la mairie">
+    <div class="container content-grid mairie-rubriques">
+      <a class="content-card" href="/mairie/organisation-administrative/">
+        <div>
+          <h2>Organisation administrative</h2>
+          <p>Les divisions, les bureaux et les services de la mairie.</p>
+        </div>
+        <span class="mairie-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="content-card" href="/mairie/equipe-municipale/">
+        <div>
+          <h2>Équipe municipale</h2>
+          <p>Les agents, les responsables municipaux et leurs fiches.</p>
+        </div>
+        <span class="mairie-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </nav>
+
+  <section class="mairie-informations">
+    <div class="container mairie-informations-grid">
+      <article class="mairie-identite">
+        <h2>La commune de Kafountine</h2>
+        <p class="mairie-presentation">{settings.presentation}</p>
+        <dl class="facts-list">
+          <div><dt>Région</dt><dd>{settings.region}</dd></div>
+          <div><dt>Département</dt><dd>{settings.departement}</dd></div>
+          <div><dt>Arrondissement</dt><dd>{settings.arrondissement}</dd></div>
+        </dl>
+      </article>
+      <article class="mairie-contact" id="coordonnees">
+        <h2>Coordonnées et horaires</h2>
+        <p>{settings.address}</p>
+        <p class="mairie-contact-liens"><a href={`tel:${settings.telephone.replace(/[^+\d]/g, '')}`}>{settings.telephone}</a>
+          <a href={`mailto:${settings.email}`}>{settings.email}</a>
+        </p>
+        <h3>Horaires d’accueil</h3>
+        <dl class="hours-list">
+          {settings.hours.map((entry) => <div><dt>{entry.day}</dt><dd>{entry.value}</dd></div>)}
+        </dl>
+      </article>
+    </div>
+  </section>
+
+</Base>
+
+<style>
+  .mairie-hero {
+    background: var(--navy-dark);
+    color: #fff;
+  }
+  .mairie-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr);
+    gap: clamp(1.5rem, 5vw, 5rem);
+    align-items: center;
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+  }
+  .mairie-hero h1 {
+    margin: 0 0 1.1rem;
+    font-size: var(--title-size-1);
+    line-height: .99;
+    letter-spacing: -.045em;
+    color: #fff;
+  }
+  .mairie-hero h1 span { display: block; color: #f9d8a0; }
+  .mairie-hero-copy p {
+    max-width: 35ch;
+    margin-bottom: 1.6rem;
+    color: #e1edf6;
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+  }
+  .mairie-hero-action {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .75rem 1.05rem;
+    border-radius: .5rem;
+    background: #f9d8a0;
+    color: var(--navy-dark);
+    font-weight: 750;
+  }
+  .mairie-hero-action:hover { background: #ffe7bd; }
+  .mairie-hero-photo {
+    overflow: hidden;
+    aspect-ratio: 20 / 9;
+    border: 1px solid #ffffff34;
+    border-radius: 1.15rem;
+    background: var(--navy);
+  }
+  .mairie-hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .mairie-navigation {
+    display: block;
+    padding-block: clamp(1.4rem, 4vw, 2.7rem);
+    background: #f7f2e9;
+    font: inherit;
+  }
+  .mairie-rubriques a {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--navy-dark);
+    transition: box-shadow .18s ease, border-color .18s ease;
+  }
+  .mairie-rubriques a:hover,
+  .mairie-rubriques a:focus-visible {
+    border-color: #7c9eb4;
+    box-shadow: var(--shadow);
+  }
+  .mairie-rubriques h2 { margin: 0 0 .4rem; font-size: var(--title-size-2); }
+  .mairie-rubriques p { margin-bottom: 0; }
+  .mairie-arrow {
+    display: grid;
+    flex: 0 0 2.65rem;
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: 50%;
+    background: #e4edf4;
+    color: var(--navy);
+    font-size: 1.2rem;
+  }
+  .mairie-informations { padding-block: clamp(2rem, 6vw, 4.5rem); }
+  .mairie-informations-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(1.75rem, 5vw, 4rem);
+    align-items: start;
+  }
+  .mairie-identite h2, .mairie-contact h2 { margin: 0 0 .75rem; color: var(--navy-dark); }
+  .mairie-presentation { max-width: 65ch; }
+  .mairie-contact {
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid #d7e5ee;
+    border-radius: 1rem;
+    background: #eef5f8;
+    scroll-margin-top: 1.5rem;
+  }
+  .mairie-contact-liens { display: grid; gap: .4rem; overflow-wrap: anywhere; }
+  .mairie-contact-liens a { text-decoration: underline; text-underline-offset: .18em; }
+  .mairie-contact .hours-list { margin-bottom: 0; }
+  @media (max-width: 760px) {
+    .mairie-hero-inner, .mairie-informations-grid { grid-template-columns: 1fr; }
+    .mairie-hero-photo { aspect-ratio: 16 / 9; }
+  }
+  @media (max-width: 440px) {
+    .mairie-arrow { flex-basis: 2.2rem; }
+  }
+</style>

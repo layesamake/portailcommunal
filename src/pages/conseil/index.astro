@@ -1,0 +1,244 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/council.css';
+import { getPortalCommissions, getPortalCouncilMembers, getPortalSessions, sessionDate, stripHtml } from '../../lib/content';
+import { councilPhotos } from '../../lib/councilPhotos';
+
+const [members, commissions, sessions] = await Promise.all([
+  getPortalCouncilMembers(),
+  getPortalCommissions(),
+  getPortalSessions(),
+]);
+
+const formatDate = (value: string) => {
+  const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+  return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(new Date(year, month - 1, day));
+};
+
+// Clé de comparaison des noms : sans accents, sans casse, sans ponctuation.
+const nameKey = (value: string) =>
+  stripHtml(value)
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+// Variantes d’orthographe connues entre le CMS et les portraits.
+const aliases: Record<string, string> = {
+  'clarice diatta': 'clarisse diatta',
+  'djibril diassy': 'djibril dianna diassy',
+};
+
+const initials = (value: string) =>
+  stripHtml(value)
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part[0])
+    .filter((_, index, all) => index === 0 || index === all.length - 1)
+    .join('')
+    .toUpperCase();
+
+interface Councillor {
+  name: string;
+  designation: string;
+  role?: string;
+  photo?: string;
+  href?: string;
+}
+
+const memberByKey = new Map(members.map((member) => {
+  const key = nameKey(member.title.rendered);
+  return [aliases[key] ?? key, member] as const;
+}));
+
+const withPhoto: Councillor[] = councilPhotos.map((photo) => {
+  const member = memberByKey.get(nameKey(photo.name));
+  if (member) memberByKey.delete(nameKey(photo.name));
+  return {
+    name: photo.name,
+    designation: photo.designation,
+    role: photo.role === 'Conseil municipal' ? undefined : photo.role,
+    photo: photo.src,
+    href: member ? `/conseil/elus/${member.slug}/` : undefined,
+  };
+});
+
+const withoutPhoto: Councillor[] = [...memberByKey.values()].map((member) => ({
+  name: stripHtml(member.title.rendered),
+  designation: 'Membre du Conseil municipal',
+  href: `/conseil/elus/${member.slug}/`,
+}));
+
+const councillors = [...withPhoto, ...withoutPhoto];
+
+interface BureauMember {
+  role: string;
+  name: string;
+  detail: string;
+  photo?: string;
+  href?: string;
+}
+
+// Lien vers la fiche d’un élu, retrouvée par son nom (avec la table des variantes).
+const memberHref = (name: string) => {
+  const key = nameKey(name);
+  const member = members.find((item) => {
+    const itemKey = nameKey(item.title.rendered);
+    return (aliases[itemKey] ?? itemKey) === key;
+  });
+  return member ? `/conseil/elus/${member.slug}/` : undefined;
+};
+
+const mayor: BureauMember = {
+  role: 'Maire',
+  name: 'David DIATTA',
+  detail: 'Président du Conseil municipal',
+  photo: '/david-diatta-nettoyee.png',
+  href: memberHref('David DIATTA'),
+};
+
+const deputies: BureauMember[] = [
+  { role: '1re adjointe au maire', name: 'Diénéba SAMBOU', photo: '/images/conseil/dienaba-sambou.jpeg' },
+  { role: '2e adjoint au maire', name: 'Ousseynou MBAYE', photo: '/images/conseil/ousseynou-mbaye.jpeg' },
+  { role: '3e adjointe au maire', name: 'Gnara DIABANG', photo: '/images/conseil/gnara-diabang.jpeg' },
+  { role: '4e adjoint au maire', name: 'Aliou Frédéric SAMBOU', photo: '/images/conseil/aliou-frederic-sambou.jpeg' },
+].map((deputy) => ({ ...deputy, detail: 'Membre du Bureau municipal', href: memberHref(deputy.name) }));
+
+const updatedAt = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(new Date());
+---
+<Base title="Conseil communal" description="Les conseillers municipaux, les commissions et les sessions du Conseil municipal de Kafountine.">
+  <div class="cc-page">
+    <div class="cc-shell">
+      <a class="cc-back" href="/">← Accueil</a>
+      <p class="cc-status">En ligne · Commune de Kafountine · mis à jour le {updatedAt}</p>
+
+      <section class="cc-hero" aria-labelledby="cc-title">
+        <div class="cc-hero-copy">
+          <p class="cc-kicker">Commune de Kafountine</p>
+          <h1 id="cc-title">Conseil communal</h1>
+          <p>Découvrez les élus, les commissions et les sessions du Conseil municipal de Kafountine.</p>
+          <nav class="cc-hero-links" aria-label="Sections de la page">
+            <a href="#cc-members">Conseillers</a>
+            <a href="#cc-commissions">Commissions</a>
+            <a href="#cc-sessions">Sessions</a>
+          </nav>
+        </div>
+      </section>
+
+      <section class="cc-panel cc-org" id="cc-bureau" aria-labelledby="cc-org-title">
+        <header class="cc-org-head">
+          <h2 id="cc-org-title">Bureau du Conseil municipal</h2>
+          <p>Organigramme officiel</p>
+        </header>
+        <div class="cc-org-tree">
+          {(() => {
+            const MayorTag = mayor.href ? 'a' : 'div';
+            return (
+              <MayorTag class="cc-org-card cc-org-mayor" href={mayor.href}>
+                {mayor.photo
+                  ? <span class="cc-org-avatar cc-org-zoom"><img src={mayor.photo} alt={`Portrait de ${mayor.name}`} width="120" height="120" decoding="async" /></span>
+                  : <span class="cc-org-avatar" aria-hidden="true">{initials(mayor.name)}</span>}
+                <p class="cc-org-role">{mayor.role}</p>
+                <h3 class="cc-org-name">{mayor.name}</h3>
+                <p class="cc-org-detail">{mayor.detail}</p>
+              </MayorTag>
+            );
+          })()}
+          <ul class="cc-org-deputies">
+            {deputies.map((deputy) => (
+              <li class="cc-org-card cc-org-deputy">
+                {deputy.photo
+                  ? <img class="cc-org-avatar" src={deputy.photo} alt={`Portrait de ${deputy.name}`} width="96" height="96" loading="lazy" decoding="async" />
+                  : <span class="cc-org-avatar" aria-hidden="true">{initials(deputy.name)}</span>}
+                <p class="cc-org-role">{deputy.role}</p>
+                <h3 class="cc-org-name">{deputy.href ? <a href={deputy.href}>{deputy.name}</a> : deputy.name}</h3>
+                <p class="cc-org-detail">{deputy.detail}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section class="cc-panel" id="cc-members" aria-labelledby="cc-members-title">
+        <p class="cc-section-kicker">Vie municipale · Conseil communal</p>
+        <div class="cc-panel-head">
+          <h2 id="cc-members-title">Les conseillers municipaux</h2>
+          <span class="cc-count">{councillors.length} élus</span>
+        </div>
+        <p class="cc-intro">Découvrez les élus et les commissions qui participent à la vie de la Commune de Kafountine.</p>
+
+        {councillors.length > 0 ? (
+          <div class="cc-grid">
+            {councillors.map((person) => {
+              const Tag = person.href ? 'a' : 'article';
+              return (
+                <Tag class="cc-card" href={person.href}>
+                  {person.photo ? (
+                    <img src={person.photo} alt={`Portrait de ${person.name}`} width="809" height="1080" loading="lazy" decoding="async" />
+                  ) : (
+                    <span class="cc-avatar" aria-hidden="true">{initials(person.name)}</span>
+                  )}
+                  <div class="cc-card-body">
+                    <h3>{person.name}</h3>
+                    <p class="cc-designation">{person.designation}</p>
+                    {person.role && <p class="cc-role">{person.role}</p>}
+                  </div>
+                </Tag>
+              );
+            })}
+          </div>
+        ) : (
+          <p class="cc-empty">Les conseillers municipaux seront bientôt disponibles.</p>
+        )}
+      </section>
+
+      <section class="cc-panel" id="cc-commissions" aria-labelledby="cc-commissions-title">
+        <p class="cc-section-kicker">Travail thématique</p>
+        <div class="cc-panel-head">
+          <h2 id="cc-commissions-title">Les commissions municipales</h2>
+          <span class="cc-count">{commissions.length} commissions</span>
+        </div>
+        {commissions.length > 0 ? (
+          <div class="cc-commission-grid">
+            {commissions.map((commission, index) => (
+              <a class="cc-commission" href={`/conseil/commissions/${commission.slug}/`}>
+                <span class="cc-number">{String(index + 1).padStart(2, '0')}</span>
+                <h3 set:html={commission.title.rendered}></h3>
+                <div class="cc-commission-content" set:html={commission.content.rendered}></div>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p class="cc-empty">Les commissions municipales seront bientôt disponibles.</p>
+        )}
+      </section>
+
+      <section class="cc-panel" id="cc-sessions" aria-labelledby="cc-sessions-title">
+        <p class="cc-section-kicker">Réunions publiques</p>
+        <div class="cc-panel-head">
+          <h2 id="cc-sessions-title">Sessions du conseil municipal</h2>
+          <span class="cc-count">{sessions.length} sessions</span>
+        </div>
+        {sessions.length > 0 ? (
+          <div class="cc-commission-grid">
+            {sessions.map((session) => (
+              <a class="cc-commission" href={`/conseil/sessions/${session.slug}/`}>
+                <span class="cc-number">{[session.acf?.type_session, formatDate(sessionDate(session)), session.acf?.heure_session, session.acf?.statut_session].filter(Boolean).join(' · ')}</span>
+                <h3 set:html={session.title.rendered}></h3>
+                <div class="cc-commission-content" set:html={session.excerpt.rendered || session.content.rendered}></div>
+                <span class="cc-more">Voir la session →</span>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <div class="cc-empty">
+            <strong>En cours de publication</strong>
+            <p>Aucune session du conseil municipal n’est encore publiée. Les comptes rendus et dates de session seront ajoutés après validation par la commune.</p>
+          </div>
+        )}
+      </section>
+    </div>
+  </div>
+</Base>

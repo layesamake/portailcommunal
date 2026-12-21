@@ -1,0 +1,13 @@
+# Ajouter ce bloc au proxy après validation DNS.
+admin.communekafountine.sn {
+    reverse_proxy kafountine-admin-ingress:80
+}
+
+# Dans le bloc communekafountine.sn existant, placer ces handles avant
+# le handle par défaut qui sert le portail statique.
+# handle /publications/* {
+#     reverse_proxy kafountine-admin-ingress:80
+# }
+# handle /citoyen/* {
+#     reverse_proxy kafountine-admin-ingress:80
+# }

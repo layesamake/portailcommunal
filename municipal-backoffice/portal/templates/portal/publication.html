@@ -1,0 +1,7 @@
+{% extends "portal/base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'publication-list' %}">Publications municipales</a></p>
+<p>{{ item.summary }}</p><time>{{ item.published_at|date:"DATE_FORMAT" }}</time>
+<p>{{ item.body|linebreaksbr }}</p>
+{% endblock %}

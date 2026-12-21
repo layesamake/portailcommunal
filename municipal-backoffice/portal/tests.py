@@ -1,0 +1,122 @@
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
+from django.test import Client, TestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+from django_otp import DEVICE_ID_SESSION_KEY
+from django_otp.plugins.otp_totp.models import TOTPDevice
+from django_otp.oath import TOTP
+from django.core import signing
+from .models import Municipality, StaffProfile, Content, CitizenCase, AuditEvent
+
+class MunicipalSecurityTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.a = Municipality.objects.create(slug="kafountine", name="Kafountine")
+        self.b = Municipality.objects.create(slug="autre", name="Autre")
+        self.editor = User.objects.create_user("redacteur", password="LongPassword!234", is_staff=True)
+        self.validator = User.objects.create_user("validateur", password="LongPassword!234", is_staff=True)
+        StaffProfile.objects.create(user=self.editor, municipality=self.a)
+        StaffProfile.objects.create(user=self.validator, municipality=self.a)
+        self.editor.user_permissions.set(Permission.objects.filter(content_type__app_label="portal",
+            codename__in=["view_content", "add_content", "change_content", "review_content"]))
+        self.validator.user_permissions.set(Permission.objects.filter(content_type__app_label="portal",
+            codename__in=["view_content", "publish_content"]))
+        self.device = TOTPDevice.objects.create(user=self.validator, confirmed=True)
+        self.content = Content.objects.create(municipality=self.a, section="mairie", slug="mairie",
+            title="Mairie", body="<script>alert(1)</script>", author=self.editor, state="review")
+        self.other = Content.objects.create(municipality=self.b, section="mairie", slug="secret",
+            title="Secret", body="Privé", author=self.editor, state="published", published_at=timezone.now())
+
+    def verified_client(self, user, device):
+        client = Client()
+        client.force_login(user)
+        session = client.session
+        session[DEVICE_ID_SESSION_KEY] = device.persistent_id
+        session.save()
+        return client
+
+    def test_admin_requires_otp(self):
+        self.client.force_login(self.validator)
+        self.assertEqual(self.client.get("/admin/").status_code, 302)
+        client = self.verified_client(self.validator, self.device)
+        self.assertEqual(client.get("/admin/").status_code, 200)
+
+    def test_real_otp_login(self):
+        token = str(TOTP(self.device.bin_key).token()).zfill(6)
+        response = self.client.post("/admin/login/", {"username": "validateur", "password": "LongPassword!234",
+            "otp_device": self.device.persistent_id, "otp_token": token})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.client.get("/admin/").status_code, 200)
+
+    @override_settings(CITIZEN_REGISTRATION_ENABLED=True)
+    def test_citizen_activation_requires_password_and_valid_token(self):
+        response = self.client.post("/citoyen/inscription/", {"username": "nouveau", "email": "citoyen@example.org"})
+        self.assertEqual(response.status_code, 200)
+        user = get_user_model().objects.get(username="nouveau")
+        self.assertFalse(user.is_active)
+        self.assertFalse(user.has_usable_password())
+        token = signing.dumps({"id": user.pk, "email": user.email}, salt="citizen-activation")
+        self.assertEqual(self.client.post("/citoyen/activation/", {"token": "invalide"}).status_code, 400)
+        response = self.client.post("/citoyen/activation/", {"token": token,
+            "new_password1": "MotDePasseSolide!345", "new_password2": "MotDePasseSolide!345"})
+        self.assertEqual(response.status_code, 302)
+        user.refresh_from_db()
+        self.assertTrue(user.is_active)
+        self.assertEqual(self.client.get("/citoyen/activation/", {"token": token}).status_code, 400)
+
+    def test_public_feed_excludes_drafts_and_other_municipalities(self):
+        self.assertEqual(self.client.get("/api/publications/").json()["publications"], [])
+        self.content.state = "published"
+        self.content.published_at = timezone.now()
+        self.content.save()
+        rows = self.client.get("/api/publications/").json()["publications"]
+        self.assertEqual([r["slug"] for r in rows], ["mairie"])
+        self.assertNotIn("author", rows[0])
+
+    def test_admin_scope_and_publication(self):
+        client = self.verified_client(self.validator, self.device)
+        response = client.get("/admin/portal/content/")
+        self.assertNotContains(response, "Secret")
+        response = client.post("/admin/portal/content/", {"action": "publish", "_selected_action": [self.content.pk, self.other.pk]})
+        self.assertEqual(response.status_code, 302)
+        self.content.refresh_from_db()
+        self.assertEqual(self.content.state, "published")
+        self.assertEqual(self.content.approved_by_id, self.validator.pk)
+        self.assertTrue(AuditEvent.objects.filter(action="content.publish").exists())
+        self.other.refresh_from_db()
+        self.assertEqual(self.other.title, "Secret")
+
+    def test_no_self_approval(self):
+        self.content.author = self.validator
+        self.content.save()
+        client = self.verified_client(self.validator, self.device)
+        client.post("/admin/portal/content/", {"action": "publish", "_selected_action": [self.content.pk]})
+        self.content.refresh_from_db()
+        self.assertEqual(self.content.state, "review")
+
+    def test_case_ownership_and_csrf(self):
+        User = get_user_model()
+        owner = User.objects.create_user("citoyen", password="LongPassword!234")
+        stranger = User.objects.create_user("autre", password="LongPassword!234")
+        case = CitizenCase.objects.create(municipality=self.a, citizen=owner, kind="report", subject="Voirie", description="Signalement")
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(stranger)
+        self.assertEqual(client.get(f"/citoyen/dossiers/{case.reference}/").status_code, 404)
+        self.assertEqual(client.post("/citoyen/", {"subject": "test"}).status_code, 403)
+        client.force_login(owner)
+        self.assertEqual(client.get(f"/citoyen/dossiers/{case.reference}/").status_code, 200)
+
+    def test_limits_and_headers(self):
+        for _ in range(10):
+            self.client.post("/citoyen/connexion/", {"username": "inconnu", "password": "invalid"})
+        self.assertEqual(self.client.post("/citoyen/connexion/", {"username": "inconnu", "password": "invalid"}).status_code, 429)
+        response = self.client.get("/api/publications/")
+        self.assertIn("script-src 'self'", response["Content-Security-Policy"])
+        self.assertEqual(self.client.post("/citoyen/", data="x" * 65537, content_type="text/plain").status_code, 413)
+
+    def test_search_input_is_escaped(self):
+        client = self.verified_client(self.validator, self.device)
+        response = client.get("/admin/portal/content/", {"q": "' OR 1=1 --"})
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Secret")

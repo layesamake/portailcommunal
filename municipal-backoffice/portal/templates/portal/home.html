@@ -1,0 +1,7 @@
+{% extends "portal/base.html" %}
+{% block content %}
+<h2>Mes dossiers</h2><ul>{% for case in cases %}<li><a href="{% url 'case-detail' case.reference %}">{{ case.subject }}</a> — {{ case.get_state_display }}</li>{% empty %}<li>Aucun dossier.</li>{% endfor %}</ul>
+<h2>Déposer un dossier</h2>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Envoyer</button></form>
+<form method="post" action="{% url 'citizen-logout' %}">{% csrf_token %}<button type="submit">Déconnexion</button></form>
+{% endblock %}

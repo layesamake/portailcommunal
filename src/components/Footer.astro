@@ -1,0 +1,73 @@
+---
+import { getPortalSettings } from '../lib/content';
+const settings = await getPortalSettings();
+
+// Même mise en forme que la page Contact : numéro cliquable et lisible.
+const phoneDigits = settings.telephone.replace(/[^\d+]/g, '');
+const hasPhone = /^\+?\d{6,}$/.test(phoneDigits);
+const phoneMatch = phoneDigits.match(/^\+221(\d{2})(\d{3})(\d{2})(\d{2})$/);
+const phoneLabel = phoneMatch ? `+221 ${phoneMatch.slice(1).join(' ')}` : settings.telephone;
+const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.email);
+---
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <img class="footer-logo" src="/images/logo-kafountine.png" alt="Logo de la commune de Kafountine" width="329" height="420" loading="lazy" />
+      <p>Le portail officiel de la commune : démarches, conseil municipal, projets et informations publiques.</p>
+    </div>
+    <div>
+      <h3>Accès rapides</h3>
+      <!-- Icônes : Lucide (file-text, folder-open, users — licence ISC), via shadcn.io/icons. -->
+      <ul class="footer-contact">
+        <li>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+          <a href="/demarches/">Démarches</a>
+        </li>
+        <li>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>
+          <a href="/transparence/documents/">Documents publics</a>
+        </li>
+        <li>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>
+          <a href="/participer/">Participer à la vie communale</a>
+        </li>
+      </ul>
+    </div>
+    <div>
+      <h3>Nous contacter</h3>
+      <!-- Icônes : Lucide (map-pin, phone, mail — licence ISC) et Simple Icons (facebook — CC0), via shadcn.io/icons. -->
+      <ul class="footer-contact">
+        <li>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>{settings.address}</span>
+        </li>
+        <li>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>
+          {hasPhone ? <a href={`tel:${phoneDigits}`}>{phoneLabel}</a> : <span>{phoneLabel}</span>}
+        </li>
+        <li>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+          {hasEmail ? <a href={`mailto:${settings.email}`}>{settings.email}</a> : <span>{settings.email}</span>}
+        </li>
+        <li>
+          <svg class="icon-brand" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>
+          <a href={settings.facebook} target="_blank" rel="noopener">Facebook</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>{settings.denomination}</span>
+    <span>Informations publiées sous la responsabilité de la commune.</span>
+  </div>
+</footer>
+
+<style>
+  /* Titres des colonnes : la règle globale « font: … inherit » est invalide, d'où des h3 trop grands. */
+  .site-footer h3 { font-size: var(--title-size-5); font-weight: 700; line-height: 1.25; letter-spacing: 0; margin-bottom: 18px; }
+  .footer-contact { list-style: none; margin: 0; padding: 0; max-width: 330px; }
+  .footer-contact li { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 12px; color: #b4c8d3; line-height: 1.5; }
+  .footer-contact svg { flex: none; width: 18px; height: 18px; margin-top: 3px; color: #f0855f; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .footer-contact svg.icon-brand { fill: currentColor; stroke: none; }
+  .footer-contact a { margin: 0; overflow-wrap: anywhere; }
+</style>

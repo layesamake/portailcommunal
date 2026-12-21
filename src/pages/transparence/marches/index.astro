@@ -1,0 +1,123 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { getPortalMarkets, getPortalZones } from '../../../lib/content';
+import {
+  MARKET_NATURES,
+  formatMarketDateTime,
+  isMarketDeadlinePassed,
+  marketDisplayDate,
+  marketNatureLabels,
+  marketNatureValues,
+} from '../../../lib/markets';
+
+const [markets, zones] = await Promise.all([
+  getPortalMarkets(),
+  getPortalZones(),
+]);
+const zoneNames = new Map(zones.map((zone) => [zone.id, zone.name]));
+const populatedZones = zones.filter((zone) => zone.count > 0);
+const usedNatures = new Set(markets.flatMap((market) => marketNatureValues(market)));
+const natureOptions = Object.entries(MARKET_NATURES).filter(([value]) => usedNatures.has(value));
+---
+<Base title="Marchés publics" description="Consultez les marchés publics publiés par la commune de Kafountine.">
+  <section class="page-hero">
+    <div class="container narrow">
+      <p class="eyebrow">TRANSPARENCE</p>
+      <h1>Marchés publics</h1>
+      <p>Retrouvez les avis, consultations et informations relatives aux marchés publics rendus publics par la commune.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="section-heading">
+        <div><p class="eyebrow">COMMANDE PUBLIQUE</p><h2>Marchés publiés</h2></div>
+        <span class="text-link">{markets.length} {markets.length === 1 ? 'marché publié' : 'marchés publiés'}</span>
+      </div>
+      <div class="filter-form document-filters">
+        {natureOptions.length > 0 && (
+          <div>
+            <label for="market-nature-filter">Filtrer par nature de publication</label>
+            <select id="market-nature-filter" name="nature">
+              <option value="">Toutes les natures</option>
+              {natureOptions.map(([value, label]) => <option value={value}>{label}</option>)}
+            </select>
+          </div>
+        )}
+        <div>
+          <label for="market-zone-filter">Filtrer par village ou zone</label>
+          <select id="market-zone-filter" name="zone">
+            <option value="">Tous les villages et zones</option>
+            {populatedZones.map((zone) => <option value={zone.id}>{zone.name}</option>)}
+          </select>
+        </div>
+      </div>
+      {markets.length > 0 ? (
+        <>
+          <div class="document-grid" id="market-results">
+            {markets.map((market, index) => {
+              const fields = market.marche;
+              const marketZoneIds = market.ck_zone ?? [];
+              const locations = marketZoneIds.map((id) => zoneNames.get(id)).filter(Boolean).join(' · ');
+              const natures = marketNatureLabels(market);
+              const deadline = formatMarketDateTime(fields?.date_limite);
+              const closed = isMarketDeadlinePassed(market);
+              return (
+                <article class="document-card market-card" data-zones={marketZoneIds.join(',')} data-natures={marketNatureValues(market).join(',')}>
+                  <span class="document-number">{String(index + 1).padStart(2, '0')}</span>
+                  <p class="card-label">Marché public{fields?.reference ? ` · ${fields.reference}` : ''}</p>
+                  {natures.length > 0 && (
+                    <p class="market-badges">{natures.map((label) => <span class="market-badge">{label}</span>)}</p>
+                  )}
+                  <h3 set:html={market.title.rendered}></h3>
+                  <p class="document-meta">Publié le {marketDisplayDate(market)}{locations ? ` · ${locations}` : ''}</p>
+                  {fields?.objet ? (
+                    <div class="cms-content" set:html={fields.objet}></div>
+                  ) : (
+                    <div class="cms-content" set:html={market.excerpt.rendered || market.content.rendered}></div>
+                  )}
+                  {deadline && (
+                    <p class={`market-deadline${closed ? ' market-deadline--closed' : ''}`}>
+                      {closed ? 'Date limite dépassée : ' : 'Dépôt des offres jusqu’au '}{deadline}
+                    </p>
+                  )}
+                  <a class="text-link" href={`/transparence/marches/${market.slug}/`}>Voir le marché <span aria-hidden="true">→</span></a>
+                </article>
+              );
+            })}
+          </div>
+          <div class="empty-state" id="market-filter-empty" hidden>
+            <h2>Aucun marché ne correspond à ce filtre.</h2>
+            <p>Modifiez la nature ou le village sélectionné.</p>
+          </div>
+        </>
+      ) : (
+        <div class="empty-state">
+          <span class="empty-state-number">En attente de publication</span>
+          <h2>Aucun marché public n’est encore publié.</h2>
+          <p>Les avis validés par la commune apparaîtront ici après leur mise en ligne.</p>
+        </div>
+      )}
+    </div>
+  </section>
+</Base>
+<script>
+  const zoneFilter = document.querySelector('#market-zone-filter') as HTMLSelectElement | null;
+  const natureFilter = document.querySelector('#market-nature-filter') as HTMLSelectElement | null;
+  const cards = [...document.querySelectorAll<HTMLElement>('#market-results [data-zones]')];
+  const empty = document.querySelector('#market-filter-empty');
+  const applyFilters = () => {
+    const zone = zoneFilter?.value ?? '';
+    const nature = natureFilter?.value ?? '';
+    let visible = 0;
+    cards.forEach((card) => {
+      const zones = card.dataset.zones?.split(',').filter(Boolean) ?? [];
+      const natures = card.dataset.natures?.split(',').filter(Boolean) ?? [];
+      const matches = (!zone || zones.includes(zone)) && (!nature || natures.includes(nature));
+      card.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    empty?.toggleAttribute('hidden', visible > 0);
+  };
+  zoneFilter?.addEventListener('change', applyFilters);
+  natureFilter?.addEventListener('change', applyFilters);
+</script>

@@ -1,0 +1,187 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPortalAlerts, getPortalEvents, getPortalZones, parseAlertDate } from '../../lib/content';
+import { eventEndIso, formatEventPeriod, isEventUpcoming } from '../../lib/events';
+
+const [events, alerts, zones] = await Promise.all([
+  getPortalEvents(),
+  getPortalAlerts(),
+  getPortalZones(),
+]);
+
+const formatDate = (value: string) => new Intl.DateTimeFormat('fr-FR', {
+  dateStyle: 'long',
+}).format(new Date(value));
+
+const formatAlertDate = (value?: string) => {
+  const date = parseAlertDate(value);
+  return date
+    ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }).format(date).replace(':', ' h ')
+    : '';
+};
+
+const upcomingEvents = events.filter((event) => isEventUpcoming(event));
+const pastEvents = events.filter((event) => !isEventUpcoming(event)).reverse();
+const orderedEvents = [...upcomingEvents, ...pastEvents];
+const eventTypes = [...new Map(events.flatMap((event) => (event.evenement?.type ? [[event.evenement.type.id, event.evenement.type] as const] : []))).values()]
+  .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+const eventSummary = (event: (typeof events)[number]) =>
+  event.excerpt.rendered.replace(/<[^>]*>/g, '').trim() ? event.excerpt.rendered : event.evenement?.description || event.content.rendered;
+
+const priorityLabels: Record<string, string> = { information: 'Information', important: 'Important', urgent: 'Urgent' };
+const priorityOf = (alert: (typeof alerts)[number]) => (alert.alerte?.priorite && priorityLabels[alert.alerte.priorite] ? alert.alerte.priorite : 'information');
+const hasText = (html?: string) => Boolean(html && html.replace(/<[^>]*>/g, '').trim());
+---
+<Base title="Participer" description="Agenda communal, alertes et participation citoyenne à Kafountine.">
+  <section class="page-hero">
+    <div class="container narrow">
+      <p class="eyebrow">PARTICIPATION CITOYENNE</p>
+      <h1>Agenda et informations citoyennes</h1>
+      <p>Retrouvez les rendez-vous publics, les alertes et les informations publiées par la commune.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="section-heading">
+        <div><p class="eyebrow">RENDEZ-VOUS PUBLICS</p><h2>Agenda communal</h2></div>
+        <span class="text-link" id="event-count">{upcomingEvents.length} {upcomingEvents.length === 1 ? 'événement à venir' : 'événements à venir'}</span>
+      </div>
+      <div class="filter-bar" aria-label="Filtres des événements">
+        <label for="event-zone-filter">Filtrer les événements par village ou zone</label>
+        <select id="event-zone-filter">
+          <option value="">Tous les villages et zones</option>
+          {zones.map((zone) => <option value={zone.id}>{zone.name}</option>)}
+        </select>
+        {eventTypes.length > 0 && (
+          <>
+            <label for="event-type-filter">Filtrer par type d’événement</label>
+            <select id="event-type-filter">
+              <option value="">Tous les types d’événement</option>
+              {eventTypes.map((type) => <option value={type.id}>{type.name}</option>)}
+            </select>
+          </>
+        )}
+      </div>
+      {events.length > 0 ? (
+        <div class="document-grid" id="event-list">
+          {orderedEvents.map((event, index) => (
+            <a
+              class={`document-card${isEventUpcoming(event) ? '' : ' event-card--past'}`}
+              data-zones={(event.ck_zone ?? []).join(',')}
+              data-type={event.evenement?.type?.id ?? ''}
+              data-end={eventEndIso(event)}
+              href={`/agenda/${event.slug}/`}
+            >
+              <span class="document-number">{String(index + 1).padStart(2, '0')}</span>
+              <p class="card-label">{formatEventPeriod(event)}</p>
+              {event.evenement?.type && <p class="market-badges"><span class="market-badge">{event.evenement.type.name}</span></p>}
+              <h3 set:html={event.title.rendered}></h3>
+              {event.evenement?.lieu && <p class="event-place">{event.evenement.lieu}</p>}
+              <div class="cms-content" set:html={eventSummary(event)}></div>
+              <span class="text-link">Voir l’événement →</span>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state">
+          <span class="empty-state-number">En cours de publication</span>
+          <h3>Aucun événement communal n’est encore publié.</h3>
+          <p>Les rendez-vous publics seront ajoutés après validation par la commune.</p>
+        </div>
+      )}
+    </div>
+  </section>
+  <section class="section section-muted">
+    <div class="container">
+      <div class="section-heading">
+        <div><p class="eyebrow">INFORMATION OFFICIELLE</p><h2>Alertes communales</h2></div>
+        <span class="text-link" id="alert-count">{alerts.length} {alerts.length === 1 ? 'alerte active' : 'alertes actives'}</span>
+      </div>
+      {alerts.length > 0 && (
+        <div class="alert-list" id="alert-list">
+          {alerts.map((alert) => {
+            const fields = alert.alerte ?? {};
+            const priority = priorityOf(alert);
+            const start = formatAlertDate(fields.date_debut);
+            const end = formatAlertDate(fields.date_fin);
+            const villages = (fields.villages ?? []).map((term) => term.name);
+            const themes = (fields.thematiques ?? []).map((term) => term.name);
+            return (
+              <article class={`alert-card alert-card--${priority}`} data-end={parseAlertDate(fields.date_fin)?.toISOString() ?? ''}>
+                <div class="alert-card-head">
+                  <span class={`alert-badge alert-badge--${priority}`}>{priorityLabels[priority]}</span>
+                  <p class="card-label">Publiée le {formatDate(alert.date)}</p>
+                </div>
+                <h3 set:html={alert.title.rendered}></h3>
+                {fields.consignes && (
+                  <div class="alert-instructions">
+                    <p class="alert-instructions-title">Consignes officielles</p>
+                    <p class="alert-instructions-text">{fields.consignes}</p>
+                  </div>
+                )}
+                {hasText(alert.content.rendered) && <div class="cms-content" set:html={alert.content.rendered}></div>}
+                <dl class="alert-meta">
+                  {(start || end) && (
+                    <div><dt>Période</dt><dd>{start && `Du ${start}`}{start && end && ' '}{end && `${start ? 'au' : 'Jusqu’au'} ${end}`}</dd></div>
+                  )}
+                  {(villages.length > 0 || fields.precision_zone) && (
+                    <div><dt>Villages et zones</dt><dd>{villages.join(', ')}{villages.length > 0 && fields.precision_zone && ' — '}{fields.precision_zone}</dd></div>
+                  )}
+                  {themes.length > 0 && <div><dt>Thématiques</dt><dd>{themes.join(', ')}</dd></div>}
+                  {fields.service_emetteur && <div><dt>Service émetteur</dt><dd>{fields.service_emetteur}</dd></div>}
+                  {fields.source && <div><dt>Source</dt><dd>{fields.source}</dd></div>}
+                </dl>
+              </article>
+            );
+          })}
+        </div>
+      )}
+      <div class="empty-state" id="alert-empty" hidden={alerts.length > 0}>
+          <span class="empty-state-number">Aucune alerte active</span>
+          <h3>Il n’y a pas d’alerte communale publiée actuellement.</h3>
+          <p>Cette rubrique sera mise à jour par la commune en cas d’information urgente.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  // Masque, sans attendre la prochaine reconstruction du site, les alertes dont la date de fin est passée.
+  const alertCards = [...document.querySelectorAll<HTMLElement>('#alert-list [data-end]')];
+  const now = Date.now();
+  let activeAlerts = 0;
+  alertCards.forEach((card) => {
+    const end = card.dataset.end ? Date.parse(card.dataset.end) : NaN;
+    card.hidden = !Number.isNaN(end) && end <= now;
+    if (!card.hidden) activeAlerts += 1;
+  });
+  if (alertCards.length > 0) {
+    const count = document.querySelector('#alert-count');
+    if (count) count.textContent = `${activeAlerts} ${activeAlerts === 1 ? 'alerte active' : 'alertes actives'}`;
+    const empty = document.querySelector<HTMLElement>('#alert-empty');
+    if (empty) empty.hidden = activeAlerts > 0;
+  }
+
+  const zoneFilter = document.querySelector('#event-zone-filter') as HTMLSelectElement | null;
+  const typeFilter = document.querySelector('#event-type-filter') as HTMLSelectElement | null;
+  const cards = [...document.querySelectorAll<HTMLElement>('#event-list [data-zones]')];
+  // Marque comme passés, sans attendre la prochaine reconstruction, les événements terminés.
+  cards.forEach((card) => {
+    const end = card.dataset.end ? Date.parse(card.dataset.end) : NaN;
+    card.classList.toggle('event-card--past', !Number.isNaN(end) && end < now);
+  });
+  const eventCount = document.querySelector('#event-count');
+  if (eventCount && cards.length > 0) {
+    const upcoming = cards.filter((card) => !card.classList.contains('event-card--past')).length;
+    eventCount.textContent = `${upcoming} ${upcoming === 1 ? 'événement à venir' : 'événements à venir'}`;
+  }
+  const applyEventFilters = () => {
+    const zone = zoneFilter?.value ?? '';
+    const type = typeFilter?.value ?? '';
+    cards.forEach((card) => {
+      const zones = card.dataset.zones?.split(',').filter(Boolean) ?? [];
+      card.hidden = (Boolean(zone) && !zones.includes(zone)) || (Boolean(type) && card.dataset.type !== type);
+    });
+  };
+  zoneFilter?.addEventListener('change', applyEventFilters);
+  typeFilter?.addEventListener('change', applyEventFilters);
+</script>

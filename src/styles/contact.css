@@ -1,0 +1,129 @@
+/* Page Contact : même gabarit que la page Conseil communal (council.css). */
+.ct-hero {
+  min-height: 280px;
+  background:
+    radial-gradient(circle at 85% 20%, rgb(232 87 42 / 35%) 0, transparent 45%),
+    linear-gradient(135deg, #0b2941 0%, #1e5aa8 100%);
+}
+
+.ct-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.ct-card {
+  min-width: 0;
+  padding: 20px 18px 18px;
+  border: 1px solid #dfe7e5;
+  border-top: 3px solid #1e5aa8;
+  border-radius: 12px;
+  background: #f8fbfa;
+}
+
+.ct-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: #fff3ea;
+  color: #e8572a;
+}
+
+.ct-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ct-icon svg.icon-brand { fill: currentColor; stroke: none; }
+
+.ct-label {
+  margin: 0 0 4px;
+  color: #267b8a;
+  font-size: var(--title-subtitle);
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.ct-value {
+  display: block;
+  margin: 0 0 6px;
+  color: #13465c;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+a.ct-link { color: #1e5aa8; text-decoration: none; }
+a.ct-link:hover { text-decoration: underline; }
+
+.ct-note,
+.ct-small {
+  margin: 0;
+  color: #5b7278;
+  font-size: .84rem;
+  line-height: 1.45;
+}
+
+.ct-small { margin-top: 14px; }
+.ct-small a { color: #0a5f8e; font-weight: 700; }
+
+.ct-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 16px;
+}
+
+.ct-hours {
+  margin: 18px 0 0;
+}
+
+.ct-hours div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid #e6eeec;
+}
+
+.ct-hours div:last-child { border-bottom: 0; }
+.ct-hours dt { color: #13465c; font-weight: 600; }
+.ct-hours dd { margin: 0; color: #1e5aa8; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.ct-map {
+  overflow: hidden;
+  margin-top: 18px;
+  border: 1px solid #dfe7e5;
+  border-radius: 12px;
+  aspect-ratio: 4 / 3;
+  background: #eef3f2;
+}
+
+.ct-map iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.ct-shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+@media (max-width: 860px) {
+  .ct-grid { grid-template-columns: 1fr; }
+  .ct-columns { grid-template-columns: 1fr; gap: 0; }
+  .ct-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .ct-hero { min-height: 300px; }
+  .ct-shortcuts { grid-template-columns: 1fr; }
+}

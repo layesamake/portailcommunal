@@ -1,0 +1,91 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPortalDemarches, getPortalDemarcheFamilies } from '../../lib/content';
+import { demarcheCout, demarcheDepotCourt } from '../../lib/demarches';
+const [demarches, families] = await Promise.all([getPortalDemarches(), getPortalDemarcheFamilies()]);
+---
+<Base title="Démarches administratives">
+  <section class="demarches-hero-wrap" aria-labelledby="demarches-title">
+    <div class="container">
+      <div class="demarches-hero">
+        <div class="demarches-hero-copy">
+          <p class="demarches-kicker">Commune de Kafountine</p>
+          <h1 id="demarches-title">Démarches administratives</h1>
+          <p>Retrouvez les démarches, les pièces à fournir et les modalités de dépôt auprès de la mairie de la Commune de Kafountine.</p>
+          <a href="#les-demarches">Consulter les démarches</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="les-demarches">
+    <div class="container">
+      <div class="section-heading">
+        <div><p class="eyebrow">GUIDE CITOYEN</p><h2>Les démarches</h2></div>
+        <span class="text-link">{demarches.length} démarches publiées</span>
+      </div>
+      {families.length > 0 && <div class="filter-bar">
+        <label for="family-filter">Filtrer par famille de démarche</label>
+        <select id="family-filter">
+          <option value="">Toutes les familles</option>
+          {families.map(family => <option value={family.id}>{family.name}</option>)}
+        </select>
+      </div>}
+      {demarches.length > 0 ? <div class="service-grid">
+        {demarches.map((demarche, index) => {
+          const cout = demarcheCout(demarche);
+          const depot = demarcheDepotCourt(demarche);
+          return <a class="service-card demarche-card" data-families={(demarche.ck_famille_demarche ?? []).join(',')} href={`/demarches/${demarche.slug}/`}>
+            <span class="service-number">{String(index + 1).padStart(2, '0')}</span>
+            <span class="service-content">
+              <strong set:html={demarche.title.rendered}></strong>
+              {(cout || depot) && <span class="demarche-card-meta">
+                {cout && <span class="market-badge">{cout}</span>}
+                {depot && <span class="market-badge">{depot}</span>}
+              </span>}
+            </span>
+            <span class="service-arrow" aria-hidden="true">→</span>
+          </a>;
+        })}
+      </div> : <div class="empty-state"><h3>Aucune démarche publiée pour le moment.</h3></div>}
+      <p id="no-results" hidden>Aucune démarche dans cette famille.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .demarches-hero-wrap { padding-top: 24px; }
+  .demarches-hero {
+    display: flex;
+    align-items: flex-end;
+    min-height: 330px;
+    padding: 36px 40px;
+    border-radius: 18px;
+    overflow: hidden;
+    background:
+      linear-gradient(180deg, rgb(5 25 39 / 10%) 0%, rgb(5 25 39 / 45%) 45%, rgb(5 25 39 / 88%) 100%),
+      url('/images/demarches-hero.webp') center / cover;
+    color: #fff;
+  }
+  .demarches-kicker { margin: 0 0 8px; color: #b5e2df; font-size: var(--title-subtitle); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .demarches-hero h1 { margin: 0 0 14px; color: #fff; font-weight: 500; line-height: 1.1; }
+  .demarches-hero-copy > p:not(.demarches-kicker) { max-width: 600px; margin: 0 0 16px; color: #f3fbfb; font-size: var(--body-size-l); line-height: 1.5; }
+  .demarches-hero a { display: inline-block; padding: 6px 14px; border: 1px solid rgb(255 255 255 / 35%); border-radius: 999px; background: rgb(255 255 255 / 12%); color: #fff; font-size: .82rem; font-weight: 600; }
+  .demarches-hero a:hover, .demarches-hero a:focus-visible { background: rgb(255 255 255 / 24%); }
+  @media (max-width: 600px) {
+    .demarches-hero { min-height: 300px; padding: 20px 18px; border-radius: 14px; background-position: center; }
+    .demarches-hero h1 { font-size: var(--title-size-2); }
+  }
+  .demarche-card[hidden] { display: none; }
+  .demarche-card-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+</style>
+<script>
+  const filter = document.querySelector<HTMLSelectElement>('#family-filter');
+  filter?.addEventListener('change', () => {
+    let visible = 0;
+    document.querySelectorAll<HTMLElement>('.demarche-card').forEach(card => {
+      card.hidden = Boolean(filter.value) && !(card.dataset.families || '').split(',').includes(filter.value);
+      if (!card.hidden) visible++;
+    });
+    const empty = document.querySelector<HTMLElement>('#no-results');
+    if (empty) empty.hidden = visible > 0;
+  });
+</script>

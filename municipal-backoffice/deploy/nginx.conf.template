@@ -1,0 +1,45 @@
+limit_req_zone $binary_remote_addr zone=per_ip:10m rate=15r/s;
+limit_req_zone $binary_remote_addr zone=login:10m rate=2r/s;
+limit_req_zone $server_name zone=global_limit:1m rate=100r/s;
+limit_conn_zone $binary_remote_addr zone=connections:10m;
+log_format without_query '$remote_addr $request_method $uri $status $request_time';
+server {
+    listen 80;
+    server_name admin.communekafountine.sn communekafountine.sn;
+    access_log /var/log/nginx/access.log without_query;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+    # Only the private Caddy edge may supply the client address.
+    set_real_ip_from ${EDGE_CIDR};
+    real_ip_header X-Forwarded-For;
+    real_ip_recursive on;
+    client_max_body_size 64k;
+    client_body_timeout 10s;
+    keepalive_timeout 15s;
+    limit_req_status 429;
+    limit_conn_status 429;
+    limit_conn connections 20;
+    limit_req zone=global_limit burst=100 nodelay;
+    location /static/ {
+        alias /srv/static/;
+        add_header X-Content-Type-Options nosniff always;
+    }
+    location ~ ^/(admin/login|citoyen/connexion|citoyen/inscription)/ {
+        limit_req zone=login burst=5 nodelay;
+        limit_req zone=per_ip burst=30 nodelay;
+        limit_req zone=global_limit burst=100 nodelay;
+        proxy_pass http://app:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 30s;
+    }
+    location / {
+        limit_req zone=per_ip burst=30 nodelay;
+        limit_req zone=global_limit burst=100 nodelay;
+        proxy_pass http://app:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 30s;
+    }
+}

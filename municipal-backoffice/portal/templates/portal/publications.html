@@ -1,0 +1,12 @@
+{% extends "portal/base.html" %}
+{% block title %}Publications municipales{% endblock %}
+{% block content %}
+<p><a href="https://communekafountine.sn/">Accueil du portail</a></p>
+{% for section in sections %}
+<section><h2>{{ section.label }}</h2><ul>
+{% for item in section.items %}
+<li><a href="{% url 'publication-detail' item.section item.slug %}">{{ item.title }}</a> — {{ item.summary }}</li>
+{% empty %}<li>Aucune publication pour le moment.</li>{% endfor %}
+</ul></section>
+{% endfor %}
+{% endblock %}

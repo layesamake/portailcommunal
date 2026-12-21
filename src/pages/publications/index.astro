@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import { municipalPublications, municipalSections, type MunicipalSection } from '../../lib/municipal-publications';
+const sections = Object.keys(municipalSections) as MunicipalSection[];
+---
+<Base title="Publications municipales">
+  <div class="container" style="padding-block: 3rem">
+    <h1>Publications municipales</h1>
+    {sections.map(section => <section>
+      <h2>{municipalSections[section]}</h2>
+      <ul>{municipalPublications.filter(item => item.section === section).map(item =>
+        <li><a href={`/publications/${item.section}/${item.slug}/`}>{item.title}</a> — {item.summary}</li>
+      )}</ul>
+      {!municipalPublications.some(item => item.section === section) && <p>Aucune publication pour le moment.</p>}
+    </section>)}
+    {import.meta.env.PUBLIC_CITIZEN_URL && <p><a href={import.meta.env.PUBLIC_CITIZEN_URL}>Accéder à l’espace citoyen</a></p>}
+  </div>
+</Base>

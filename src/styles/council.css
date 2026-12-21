@@ -1,0 +1,347 @@
+/* Page Conseil communal : mise en forme reprise du modèle Kafountine Numérique. */
+.cc-page {
+  background: #f7f4ef;
+  color: #143b4d;
+}
+
+.cc-shell {
+  width: min(1000px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 28px 0 72px;
+}
+
+.cc-back {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #0a5f8e;
+  font-size: .92rem;
+  font-weight: 700;
+}
+
+.cc-status {
+  margin: 0 0 14px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: #edf8f5;
+  color: #4a7376;
+  font-size: .8rem;
+  line-height: 1.4;
+}
+
+.cc-hero {
+  position: relative;
+  min-height: 330px;
+  overflow: hidden;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgb(5 25 39 / 10%) 0%, rgb(5 25 39 / 45%) 45%, rgb(5 25 39 / 88%) 100%),
+    url('/images/conseil/conseil-communal-hero.jpeg') center / cover;
+  color: #fff;
+}
+
+.cc-hero-copy {
+  position: absolute;
+  inset: auto 40px 36px;
+}
+
+.cc-kicker,
+.cc-section-kicker {
+  margin: 0 0 8px;
+  color: #b5e2df;
+  font-size: var(--title-subtitle);
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.cc-hero h1 {
+  margin: 0 0 14px;
+  color: #fff;
+  font-family: var(--font-family-heading);
+  font-size: var(--title-size-1);
+  font-weight: 500;
+  letter-spacing: -.035em;
+  line-height: 1;
+}
+
+.cc-hero-copy > p:not(.cc-kicker) {
+  max-width: 600px;
+  margin: 0 0 16px;
+  color: #f3fbfb;
+  font-size: var(--body-size-l);
+  line-height: 1.5;
+}
+
+.cc-hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-start;
+  margin: 0;
+}
+
+.cc-hero-links a {
+  padding: 6px 14px;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  font-size: .82rem;
+  font-weight: 600;
+}
+
+.cc-hero-links a:hover {
+  background: rgb(255 255 255 / 24%);
+  color: #fff;
+}
+
+.cc-panel {
+  margin-top: 16px;
+  padding: 32px 28px 30px;
+  border: 1px solid #e1e8e6;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgb(20 59 77 / 6%);
+  scroll-margin-top: 110px;
+}
+
+.cc-section-kicker {
+  color: #267b8a;
+}
+
+.cc-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.cc-panel h2 {
+  margin: 0 0 8px;
+  color: #15445a;
+  font-family: var(--font-family-heading);
+  font-size: var(--title-size-5);
+  font-weight: 500;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+}
+
+.cc-count {
+  color: #267b8a;
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.cc-intro {
+  margin: 0;
+  color: #5b7278;
+  font-size: .92rem;
+  line-height: 1.5;
+}
+
+.cc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.cc-card {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #dfe7e5;
+  border-radius: 12px;
+  background: #f8fbfa;
+  color: inherit;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+a.cc-card:hover {
+  color: inherit;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgb(20 59 77 / 12%);
+}
+
+.cc-card img,
+.cc-avatar {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center top;
+  background: #f5e1a4;
+}
+
+.cc-avatar {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #f8e7b6, #eed28a);
+  color: #15445a;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+
+.cc-card-body {
+  padding: 11px 12px 13px;
+}
+
+.cc-card h3 {
+  margin: 0 0 4px;
+  color: #13465c;
+  font-family: var(--font-family-heading);
+  font-size: var(--title-size-5);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.cc-designation,
+.cc-role {
+  margin: 0;
+  line-height: 1.3;
+}
+
+.cc-designation {
+  color: #0e6285;
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.cc-role {
+  margin-top: 3px;
+  color: #668184;
+  font-size: .74rem;
+}
+
+.cc-commission-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.cc-commission {
+  display: block;
+  padding: 18px 18px 16px;
+  border: 1px solid #dfe7e5;
+  border-radius: 12px;
+  background: #f8fbfa;
+  color: inherit;
+}
+
+.cc-commission:hover {
+  color: inherit;
+  border-color: #a8cfd0;
+}
+
+.cc-number {
+  color: #267b8a;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.cc-commission h3 {
+  margin: 10px 0 8px;
+  color: #13465c;
+  font-family: var(--font-family-heading);
+  font-size: var(--title-size-3);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.cc-commission-content {
+  color: #5b7278;
+  font-size: .84rem;
+  line-height: 1.5;
+}
+
+.cc-commission-content p {
+  margin: 0 0 4px;
+}
+
+.cc-more {
+  display: inline-block;
+  margin-top: 8px;
+  color: #0a5f8e;
+  font-size: .84rem;
+  font-weight: 700;
+}
+
+.cc-empty {
+  margin: 20px 0 0;
+  padding: 22px;
+  border: 1px dashed #b9d3d4;
+  border-radius: 12px;
+  background: #f7fbfb;
+  color: #5b7278;
+  text-align: center;
+}
+
+.cc-empty strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #267b8a;
+  font-size: .74rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.cc-empty p {
+  margin: 0;
+}
+
+.cc-org-head { margin-bottom: 26px; padding-bottom: 12px; border-bottom: 2px solid #e8572a; text-align: center; }
+.cc-org-head h2 { margin: 0; color: #1e5aa8; font-family: var(--font-family-heading); font-size: var(--title-size-2); font-weight: 700; letter-spacing: .01em; text-transform: uppercase; }
+.cc-org-head p { margin: 4px 0 0; color: #e8572a; font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.cc-org-card { display: block; text-align: center; color: inherit; }
+a.cc-org-card:hover { color: inherit; }
+.cc-org-mayor { position: relative; max-width: 380px; margin: 0 auto 24px; padding: 22px 20px 20px; border: 1px solid #f0c3a8; border-top: 4px solid #e8572a; border-radius: 12px; background: #fff3ea; }
+.cc-org-mayor::after { content: ''; position: absolute; top: 100%; left: 50%; width: 3px; height: 25px; background: #1e5aa8; transform: translateX(-50%); }
+.cc-org-deputies { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 24px 0 0; list-style: none; }
+.cc-org-deputies::before { content: ''; position: absolute; top: 0; left: calc(12.5% - 5.25px); right: calc(12.5% - 5.25px); height: 3px; border-radius: 2px; background: #1e5aa8; }
+.cc-org-deputy { position: relative; padding: 18px 12px 16px; border: 1px solid #d6e2ec; border-top: 3px solid #1e5aa8; border-radius: 12px; background: #fff; }
+.cc-org-deputy::before { content: ''; position: absolute; bottom: 100%; left: 50%; width: 3px; height: 27px; background: #1e5aa8; transform: translateX(-50%); }
+.cc-org-deputy::after { content: ''; position: absolute; top: -9px; left: 50%; width: 10px; height: 10px; border-radius: 50%; background: #e8572a; transform: translateX(-50%); }
+.cc-org-avatar { display: grid; place-items: center; width: 84px; height: 84px; margin: 0 auto 12px; border: 3px solid #1e5aa8; border-radius: 50%; background: #f5e1a4; color: #15445a; font-weight: 700; object-fit: cover; object-position: center top; }
+.cc-org-mayor .cc-org-avatar { width: 150px; height: 150px; overflow: hidden; border-color: #e8572a; }
+/* Portrait du maire rapproché : tête et épaules dans le cercle (visage vers 66 % / 19 % de la photo). */
+.cc-org-zoom img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; transform: scale(2.2); transform-origin: 81% 4%; }
+.cc-org-role { margin: 0 0 3px; color: #e8572a; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.cc-org-name { margin: 0 0 3px; color: #1e5aa8; font-family: var(--font-family-heading); font-size: 1.02rem; font-weight: 700; letter-spacing: 0; line-height: 1.25; }
+.cc-org-mayor .cc-org-name { font-size: 1.45rem; }
+.cc-org-name a { color: inherit; text-decoration: none; }
+.cc-org-name a:hover { text-decoration: underline; }
+.cc-org-detail { margin: 0; color: #4b5d68; font-size: .82rem; line-height: 1.35; }
+
+@media (max-width: 860px) {
+  .cc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cc-commission-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .cc-shell { width: calc(100% - 24px); padding: 16px 0 48px; }
+  .cc-hero { min-height: 300px; border-radius: 14px; }
+  .cc-hero-copy { inset: auto 18px 20px; }
+  .cc-hero-copy > p:not(.cc-kicker) { font-size: var(--body-size-l); }
+  .cc-panel { padding: 22px 14px 18px; border-radius: 14px; }
+  .cc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cc-card-body { padding: 9px 10px 11px; }
+  .cc-card h3 { font-size: var(--title-size-5); }
+  .cc-commission-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 700px) {
+  .cc-org-mayor { margin-bottom: 14px; }
+  .cc-org-mayor::after, .cc-org-deputies::before, .cc-org-deputy::before, .cc-org-deputy::after { display: none; }
+  .cc-org-deputies { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 0; }
+  .cc-org-deputy { padding: 14px 8px 12px; }
+  .cc-org-avatar { width: 72px; height: 72px; }
+  .cc-org-mayor .cc-org-avatar { width: 120px; height: 120px; }
+}

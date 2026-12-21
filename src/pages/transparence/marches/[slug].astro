@@ -1,0 +1,95 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { getPortalMarkets } from '../../../lib/content';
+import {
+  formatFileSize,
+  formatMarketDate,
+  formatMarketDateTime,
+  isMarketDeadlinePassed,
+  marketDisplayDate,
+  marketDownloads,
+  marketNatureLabels,
+} from '../../../lib/markets';
+
+export async function getStaticPaths() {
+  const markets = await getPortalMarkets();
+  return markets.map((market) => ({
+    params: { slug: market.slug },
+    props: { market },
+  }));
+}
+
+const { market } = Astro.props;
+const fields = market.marche;
+const natures = marketNatureLabels(market);
+const downloads = marketDownloads(market);
+const deadline = formatMarketDateTime(fields?.date_limite);
+const closed = isMarketDeadlinePassed(market);
+const villages = (fields?.villages ?? []).map((village) => village.name).join(' · ');
+const themes = (fields?.thematiques ?? []).map((theme) => theme.name).join(' · ');
+const publication = formatMarketDate(fields?.date_publication);
+const hasContent = market.content.rendered.replace(/<[^>]*>/g, '').trim().length > 0;
+const description = fields?.objet ? fields.objet.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 155) : `Marché public : ${market.title.rendered}.`;
+---
+<Base title={market.title.rendered} description={description}>
+  <section class="page-hero">
+    <div class="container narrow">
+      <p class="eyebrow">MARCHÉ PUBLIC{fields?.reference ? ` · ${fields.reference}` : ''}</p>
+      <h1 set:html={market.title.rendered}></h1>
+      <p>Publié le {marketDisplayDate(market)}</p>
+      {natures.length > 0 && (
+        <p class="market-badges">{natures.map((label) => <span class="market-badge">{label}</span>)}</p>
+      )}
+    </div>
+  </section>
+  <section class="section">
+    <div class="container narrow">
+      <article class="content-card market-detail">
+        {fields?.objet && (
+          <>
+            <h2>Objet du marché</h2>
+            <div class="cms-content" set:html={fields.objet}></div>
+          </>
+        )}
+        {deadline && (
+          <p class={`market-deadline${closed ? ' market-deadline--closed' : ''}`}>
+            {closed ? 'Date limite de dépôt dépassée : ' : 'Date limite de dépôt des offres : '}{deadline}
+          </p>
+        )}
+        <dl class="alert-meta market-meta">
+          {fields?.reference && <div><dt>Référence</dt><dd>{fields.reference}</dd></div>}
+          {fields?.service && <div><dt>Service concerné</dt><dd>{fields.service.title}</dd></div>}
+          {fields?.montant && <div><dt>Montant</dt><dd>{fields.montant}</dd></div>}
+          {fields?.lieu_depot && <div><dt>Lieu et modalités de dépôt</dt><dd set:html={fields.lieu_depot}></dd></div>}
+          {villages && <div><dt>Villages et zones</dt><dd>{villages}{fields?.precision_zone ? ` (${fields.precision_zone})` : ''}</dd></div>}
+          {!villages && fields?.precision_zone && <div><dt>Lieu</dt><dd>{fields.precision_zone}</dd></div>}
+          {themes && <div><dt>Thématiques</dt><dd>{themes}</dd></div>}
+          {publication && <div><dt>Date de publication</dt><dd>{publication}</dd></div>}
+          {fields?.reference_source && <div><dt>Document / décision source</dt><dd>{fields.reference_source}</dd></div>}
+        </dl>
+        {fields?.resultat && (
+          <div class="alert-instructions market-result">
+            <p class="alert-instructions-title">Résultat ou attributaire</p>
+            <div set:html={fields.resultat}></div>
+          </div>
+        )}
+        {hasContent && <div class="cms-content" set:html={market.content.rendered}></div>}
+      </article>
+      {downloads.length > 0 && (
+        <div class="market-downloads">
+          <h2>Pièces à télécharger</h2>
+          <ul>
+            {downloads.map(({ label, file }) => (
+              <li>
+                <a class="button button-primary" href={file.url} target="_blank" rel="noreferrer" download>
+                  {label} (PDF{file.filesize ? `, ${formatFileSize(file.filesize)}` : ''}) ↓
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <a class="button button-secondary" href="/transparence/marches/">← Retour aux marchés publics</a>
+    </div>
+  </section>
+</Base>

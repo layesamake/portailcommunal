@@ -1,0 +1,83 @@
+import uuid
+from django.conf import settings
+from django.core.validators import RegexValidator
+from django.db import models
+from django.utils import timezone
+
+class Municipality(models.Model):
+    slug = models.SlugField(unique=True)
+    name = models.CharField(max_length=160)
+    def __str__(self):
+        return self.name
+
+class StaffProfile(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    municipality = models.ForeignKey(Municipality, on_delete=models.PROTECT)
+
+class Section(models.TextChoices):
+    MAIRIE = "mairie", "La mairie"
+    SERVICES = "services", "Démarches et services"
+    PROJETS = "projets", "Projets et réalisations"
+    TRANSPARENCE = "transparence", "Transparence"
+    VIE = "vie-communale", "Vie communale"
+    PARTICIPATION = "participation", "Participation citoyenne"
+
+class Content(models.Model):
+    class State(models.TextChoices):
+        DRAFT = "draft", "Brouillon"
+        REVIEW = "review", "En relecture"
+        PUBLISHED = "published", "Publié"
+        ARCHIVED = "archived", "Archivé"
+    municipality = models.ForeignKey(Municipality, on_delete=models.PROTECT)
+    section = models.CharField(max_length=30, choices=Section.choices)
+    slug = models.SlugField(max_length=180)
+    title = models.CharField(max_length=200)
+    summary = models.CharField(max_length=400, blank=True)
+    body = models.TextField(max_length=30000)
+    state = models.CharField(max_length=12, choices=State.choices, default=State.DRAFT)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="authored_content")
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="approved_content")
+    updated_at = models.DateTimeField(auto_now=True)
+    published_at = models.DateTimeField(null=True, blank=True)
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["municipality", "section", "slug"], condition=models.Q(state="published"), name="unique_published_slug"),
+            models.UniqueConstraint(fields=["municipality", "section", "slug"], condition=models.Q(state__in=["draft", "review"]), name="unique_working_slug"),
+        ]
+        permissions = [("publish_content", "Peut valider et publier"), ("review_content", "Peut soumettre en relecture")]
+    def __str__(self):
+        return self.title
+
+class CitizenCase(models.Model):
+    class Kind(models.TextChoices):
+        REQUEST = "request", "Demande"
+        REPORT = "report", "Signalement"
+        PROPOSAL = "proposal", "Proposition"
+    class State(models.TextChoices):
+        NEW = "new", "Reçu"
+        PROCESSING = "processing", "En traitement"
+        CLOSED = "closed", "Clôturé"
+    reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    municipality = models.ForeignKey(Municipality, on_delete=models.PROTECT)
+    citizen = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    kind = models.CharField(max_length=15, choices=Kind.choices)
+    subject = models.CharField(max_length=160)
+    description = models.TextField(max_length=4000)
+    state = models.CharField(max_length=15, choices=State.choices, default=State.NEW)
+    response = models.TextField(max_length=4000, blank=True)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
+    def __str__(self):
+        return str(self.reference)
+
+class AuditEvent(models.Model):
+    municipality = models.ForeignKey(Municipality, on_delete=models.PROTECT)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    action = models.CharField(max_length=60)
+    object_ref = models.CharField(max_length=100)
+    created_at = models.DateTimeField(default=timezone.now)
+
+class RateBucket(models.Model):
+    key = models.CharField(max_length=64, primary_key=True)
+    count = models.PositiveIntegerField(default=0)
+    expires_at = models.DateTimeField(db_index=True)

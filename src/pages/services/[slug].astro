@@ -1,0 +1,74 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPortalDemarches, getPortalServices, serviceUtilite } from '../../lib/content';
+import { demarcheCout, demarchesDuService } from '../../lib/demarches';
+
+export async function getStaticPaths() {
+  const [services, demarches] = await Promise.all([getPortalServices(), getPortalDemarches()]);
+  return services.map((service) => ({
+    params: { slug: service.slug },
+    props: { service, demarches: demarchesDuService(demarches, service.id) },
+  }));
+}
+
+const { service, demarches } = Astro.props;
+const utilite = serviceUtilite(service);
+const documents = service.service?.documents ?? [];
+const hasLegacyContent = !service.service?.utilite && (service.content?.rendered ?? '').replace(/<[^>]*>/g, '').trim().length > 0;
+---
+<Base title={service.title.rendered} description={utilite.slice(0, 155) || `Informations sur le service municipal ${service.title.rendered}.`}>
+  <section class="page-hero">
+    <div class="container narrow">
+      <p class="eyebrow">SERVICE MUNICIPAL</p>
+      <h1 set:html={service.title.rendered}></h1>
+      <p>Organisation et informations publiques de la mairie de Kafountine.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container narrow">
+      <article class="content-card demarche-detail">
+        {service.service?.utilite ? (
+          <section>
+            <h2>À quoi sert ce service ?</h2>
+            <p>{service.service.utilite}</p>
+          </section>
+        ) : hasLegacyContent && (
+          <section class="cms-content" set:html={service.content.rendered}></section>
+        )}
+        {documents.length > 0 && (
+          <section>
+            <h2>Documents délivrables</h2>
+            <ul class="demarche-pieces">{documents.map((document) => <li>{document}</li>)}</ul>
+          </section>
+        )}
+      </article>
+      {demarches.length > 0 && (
+        <section class="service-demarches" aria-labelledby="demarches-service-title">
+          <h2 id="demarches-service-title">Démarches gérées par ce service</h2>
+          <div class="service-grid">
+            {demarches.map((demarche, index) => (
+              <a class="service-card" href={`/demarches/${demarche.slug}/`}>
+                <span class="service-number">{String(index + 1).padStart(2, '0')}</span>
+                <span class="service-content">
+                  <strong set:html={demarche.title.rendered}></strong>
+                  {demarcheCout(demarche) && <span>{demarcheCout(demarche)}</span>}
+                </span>
+                <span class="service-arrow" aria-hidden="true">↗</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+      <a class="button button-secondary" href="/services/">← Retour aux services municipaux</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .demarche-detail section { margin-bottom: 22px; }
+  .demarche-detail h2 { margin-bottom: 8px; font-size: var(--title-size-5); }
+  .demarche-pieces { margin: 0; padding-left: 1.2rem; }
+  .demarche-pieces li { margin: 4px 0; }
+  .service-demarches { margin: 28px 0; }
+  .service-demarches h2 { font-size: var(--title-size-5); margin: 0 0 14px; }
+</style>

@@ -1,0 +1,6 @@
+{% extends "portal/base.html" %}
+{% block title %}Confirmer votre adresse{% endblock %}
+{% block content %}
+<form method="post" action="{% url 'citizen-activate' %}">{% csrf_token %}
+<input type="hidden" name="token" value="{{ token }}">{{ form.as_p }}<button type="submit">Activer mon compte</button></form>
+{% endblock %}

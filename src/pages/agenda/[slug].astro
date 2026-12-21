@@ -1,0 +1,65 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPortalEvents } from '../../lib/content';
+import { formatEventPeriod, isEventUpcoming } from '../../lib/events';
+
+export async function getStaticPaths() {
+  const events = await getPortalEvents();
+  return events.map((event) => ({
+    params: { slug: event.slug },
+    props: { event },
+  }));
+}
+
+const { event } = Astro.props;
+const fields = event.evenement;
+const period = formatEventPeriod(event);
+const past = !isEventUpcoming(event);
+const villages = (fields?.villages ?? []).map((village) => village.name).join(' · ');
+const themes = (fields?.thematiques ?? []).map((theme) => theme.name).join(' · ');
+const hasContent = event.content.rendered.replace(/<[^>]*>/g, '').trim().length > 0;
+const plain = (html?: string) => (html ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+const description = plain(fields?.description).slice(0, 155) || `Événement communal : ${plain(event.title.rendered)}.`;
+---
+<Base title={event.title.rendered} description={description}>
+  <section class="page-hero">
+    <div class="container narrow">
+      <p class="eyebrow">AGENDA COMMUNAL{fields?.type ? ` · ${fields.type.name.toUpperCase()}` : ''}</p>
+      <h1 set:html={event.title.rendered}></h1>
+      <p>{period}{fields?.lieu ? ` — ${fields.lieu}` : ''}</p>
+      {past && <p class="market-badges"><span class="market-badge">Événement passé</span></p>}
+    </div>
+  </section>
+  <section class="section">
+    <div class="container narrow">
+      <article class="content-card market-detail">
+        {fields?.image && (
+          <img class="event-image" src={fields.image.url} alt={fields.image.alt} width={fields.image.width} height={fields.image.height} loading="lazy" />
+        )}
+        {fields?.description && (
+          <>
+            <h2>Présentation</h2>
+            <div class="cms-content" set:html={fields.description}></div>
+          </>
+        )}
+        <dl class="alert-meta market-meta">
+          <div><dt>Date et horaires</dt><dd>{period}</dd></div>
+          {fields?.lieu && <div><dt>Lieu</dt><dd>{fields.lieu}</dd></div>}
+          {fields?.type && <div><dt>Type d’événement</dt><dd>{fields.type.name}</dd></div>}
+          {fields?.organisateur && <div><dt>Organisateur</dt><dd>{fields.organisateur}</dd></div>}
+          {fields?.contact_public && <div><dt>Contact</dt><dd>{fields.contact_public}</dd></div>}
+          {villages && <div><dt>Villages et zones</dt><dd>{villages}</dd></div>}
+          {themes && <div><dt>Thématiques</dt><dd>{themes}</dd></div>}
+        </dl>
+        {fields?.infos_pratiques && (
+          <div class="alert-instructions market-result">
+            <p class="alert-instructions-title">Informations pratiques</p>
+            <div set:html={fields.infos_pratiques}></div>
+          </div>
+        )}
+        {hasContent && <div class="cms-content" set:html={event.content.rendered}></div>}
+      </article>
+      <a class="button button-secondary" href="/participer/">← Retour à l’agenda</a>
+    </div>
+  </section>
+</Base>

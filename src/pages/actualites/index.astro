@@ -1,0 +1,110 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPortalActualites, stripHtml, type PortalActualite } from '../../lib/content';
+
+const articles = [...await getPortalActualites()].sort((a, b) => b.date.localeCompare(a.date));
+const featured = articles[0];
+const others = articles.slice(1);
+function photo(item: PortalActualite) {
+  const image = item.acf?.image_principale;
+  return typeof image === 'string' ? { url: image, alt: '' }
+    : image && typeof image === 'object' ? { url: image.url, alt: image.alt || '' } : { url: '', alt: '' };
+}
+function summary(item: PortalActualite) {
+  return stripHtml(item.acf?.resume || item.excerpt?.rendered || '');
+}
+function dateText(item: PortalActualite, time = false) {
+  const date = new Date(item.date);
+  if (Number.isNaN(date.getTime())) return '';
+  return time
+    ? date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })
+    : date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+---
+<Base title="Actualités de la commune">
+  <div class="container news-magazine">
+    <header class="mag-heading">
+      <p class="mag-kicker">La vie de la commune</p>
+      <h1>Actualités de la Commune de Kafountine</h1>
+      <p>Les informations, événements et annonces de la commune.</p>
+    </header>
+    {featured ? <div class="mag-layout">
+      <section class="mag-feed" aria-label="Articles">
+        <article class="mag-feature">
+          <a href={`/actualites/${featured.slug}/`} class="feature-image" aria-label={stripHtml(featured.title.rendered)}>
+            {photo(featured).url ? <img src={photo(featured).url} alt={photo(featured).alt} fetchpriority="high" /> : <span>Actualités de la commune</span>}
+          </a>
+          <div class="feature-content">
+            <p class="mag-kicker">À la une</p>
+            <h2><a href={`/actualites/${featured.slug}/`} set:html={featured.title.rendered}></a></h2>
+            {summary(featured) && <p class="feature-summary">{summary(featured)}</p>}
+            <time datetime={featured.date}>{dateText(featured)}</time>
+          </div>
+        </article>
+        {others.length > 0 && <div class="mag-list">
+          {others.map(item => <article class="mag-row">
+            <div>
+              <p class="mag-kicker">Actualité de la commune</p>
+              <h2><a href={`/actualites/${item.slug}/`} set:html={item.title.rendered}></a></h2>
+              {summary(item) && <p class="row-summary">{summary(item)}</p>}
+              <time datetime={item.date}>{dateText(item)}</time>
+            </div>
+            {photo(item).url && <a class="row-image" href={`/actualites/${item.slug}/`} aria-label={stripHtml(item.title.rendered)}>
+              <img src={photo(item).url} alt={photo(item).alt} loading="lazy" />
+            </a>}
+          </article>)}
+        </div>}
+      </section>
+      <aside class="mag-latest" aria-label="Dernières infos">
+        <h2>Dernières infos</h2>
+        <ol>
+          {articles.map(item => <li>
+            <time datetime={item.date}>{dateText(item, true)}</time>
+            <div><span>Commune</span><h3><a href={`/actualites/${item.slug}/`} set:html={item.title.rendered}></a></h3></div>
+          </li>)}
+        </ol>
+      </aside>
+    </div> : <div class="empty-state"><h2>Aucune actualité publiée pour le moment.</h2><p>Les prochaines informations de la commune apparaîtront ici.</p></div>}
+  </div>
+</Base>
+
+<style>
+  .news-magazine { padding-block: clamp(24px, 4vw, 56px) 72px; }
+  .mag-heading { border-bottom: 3px solid #c51230; padding-bottom: 18px; margin-bottom: 26px; }
+  .mag-heading h1 { margin: 0 0 6px; font-size: var(--title-size-2); line-height: 1.15; }
+  .mag-heading > p:last-child { margin: 0; color: var(--muted); }
+  .mag-kicker { color: #c51230; text-transform: uppercase; font-size: var(--title-subtitle); font-weight: 700; letter-spacing: .04em; margin: 0 0 8px; }
+  .mag-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(245px, 310px); gap: clamp(24px, 3.5vw, 48px); align-items: start; }
+  .mag-feed { min-width: 0; }
+  .mag-feature { border-bottom: 1px solid var(--line); padding-bottom: 24px; }
+  .feature-image { display: grid; place-items: center; aspect-ratio: 16 / 8; overflow: hidden; background: linear-gradient(135deg, #12394f, #086688); color: white; border-radius: 8px; }
+  .feature-image img, .row-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .feature-content { padding-top: 18px; }
+  .feature-content h2 { margin: 0 0 10px; font-size: var(--title-size-3); line-height: 1.2; }
+  .feature-summary, .row-summary { color: var(--ink); line-height: 1.55; margin: 0 0 10px; }
+  .feature-summary { font-size: var(--body-size-l); }
+  time { font-size: var(--body-size-s); color: var(--muted); }
+  .mag-row { display: flex; gap: 20px; align-items: start; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .mag-row > div { flex: 1; min-width: 0; }
+  .mag-row h2 { font-size: var(--title-size-5); line-height: 1.3; margin: 0 0 8px; }
+  .row-summary { font-size: var(--body-size-m); }
+  .row-image { width: clamp(90px, 20%, 180px); aspect-ratio: 4 / 3; overflow: hidden; border-radius: 6px; flex-shrink: 0; }
+  .mag-latest { background: #fff; padding: 18px 16px; }
+  .mag-latest h2 { margin: 0; border-bottom: 3px solid #e11936; padding-bottom: 10px; text-transform: uppercase; font-size: var(--title-size-6); }
+  .mag-latest ol { list-style: none; padding: 0; margin: 0; }
+  .mag-latest li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .mag-latest time { color: #c51230; font-weight: 700; }
+  .mag-latest span { color: #086688; text-transform: uppercase; font-size: var(--title-subtitle); font-weight: 600; }
+  .mag-latest h3 { margin: 4px 0 0; font-family: var(--font-family-body); font-size: var(--body-size-l); line-height: 1.4; font-weight: 600; }
+  h2 a, h3 a { color: #17252d; }
+  h2 a:hover, h3 a:hover { color: var(--blue); text-decoration: underline; }
+  a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  @media (max-width: 820px) {
+    .mag-layout { grid-template-columns: minmax(0, 1fr); }
+    .mag-latest { margin-top: 8px; }
+  }
+  @media (max-width: 480px) {
+    .mag-row { gap: 12px; }
+    .row-image { width: 90px; }
+  }
+</style>

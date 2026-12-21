@@ -1,0 +1,324 @@
+---
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import Base from '../../layouts/Base.astro';
+import { getCmsUrl, getPortalAgents } from '../../lib/content';
+
+type Position = { role: string; slug?: string; name?: string; level?: 1 | 2 };
+
+const groups: { title: string; positions: Position[] }[] = [
+  {
+    title: 'Cabinet du maire',
+    positions: [
+      { slug: 'ansoumana-sonko', role: 'Chef de cabinet' },
+      { slug: 'christine-diatta', role: 'Assistante du maire', level: 1 },
+      { slug: 'tairou-sonko', role: 'Chargé de missions', level: 1 },
+      { slug: 'mamadou-lamine-diatta', role: 'Chef du protocole', level: 1 },
+      { slug: 'nfally-badji', role: 'Chauffeur particulier', level: 1 },
+      { slug: 'maxime-diassy', name: 'Maxime DIASSY', role: 'Chargé de communication', level: 1 },
+    ],
+  },
+  {
+    title: 'Secrétariat et services rattachés',
+    positions: [
+      { slug: 'mamadou-lamine-dieme', role: 'Secrétaire municipal' },
+      { slug: 'christine-diatta-2', role: 'Cheffe du bureau du courrier et des archives', level: 1 },
+      { slug: 'mamadou-lamine-diatta-2', role: 'Chef des ASP', level: 1 },
+      { slug: 'mouhamadou-sonko', role: 'ASP 1', level: 2 },
+      { slug: 'oumy-cisse', role: 'ASP 2', level: 2 },
+      { slug: 'libass-badji', role: 'ASP 3', level: 2 },
+      { role: 'Chef du bureau des archives', level: 1 },
+      { slug: 'moussa-hamma-maiga', role: 'Bibliothécaire', level: 1 },
+      { slug: 'cheikh-atab-diedhiou', role: 'Veilleur de nuit', level: 1 },
+      { slug: 'mamady-bodian', role: 'Veilleur de nuit', level: 1 },
+      { slug: 'modou-diabang', role: 'Directeur de Kaf FM', level: 1 },
+      { slug: 'boubacar-diabang', role: 'Technicien de la radio', level: 2 },
+    ],
+  },
+  {
+    title: 'Division administration générale et finances',
+    positions: [
+      { slug: 'mamadou-seydou-diabang', role: 'Chef de division' },
+      { slug: 'ibrahima-diatta', role: 'Chef du bureau des finances, du budget et de la comptabilité des matières', level: 1 },
+      { slug: 'lamine-seck', role: 'Agent de recouvrement', level: 2 },
+      { role: 'Chef du bureau du personnel', level: 1 },
+    ],
+  },
+  {
+    title: 'Division des services techniques',
+    positions: [
+      { slug: 'ousseynou-mballo', role: 'Chef de division' },
+      { slug: 'abdoulaye-djibril-diallo', role: 'Chef du bureau planification, études et contrôle', level: 1 },
+      { slug: 'idrissa-djiba', role: 'Chef du bureau de la voirie, des réseaux, de l’entretien et de la maintenance', level: 1 },
+      { slug: 'emmanuel-sagna', role: 'Chef du bureau du patrimoine, des domaines, de l’aménagement urbain et du cadre de vie', level: 1 },
+      { slug: 'bourama-faty', role: 'Agent de nettoiement', level: 2 },
+      { slug: 'mariama-anastasie-sagna', role: 'Technicienne de surface', level: 2 },
+    ],
+  },
+  {
+    title: 'Division état civil',
+    positions: [
+      { slug: 'sokhna-sow', role: 'Cheffe de division' },
+      { slug: 'mouhamadou-sonko-2', role: 'Chef du bureau de l’état civil', level: 1 },
+      { slug: 'moustapha-diabang', role: 'Agent d’état civil', level: 2 },
+      { role: 'Chef du bureau des archives', level: 1 },
+      { slug: 'seny-diabang', name: 'Seny DIABANG', role: 'Officier d’état civil', level: 1 },
+    ],
+  },
+];
+
+type PersonNode = { role: string; label?: string; name: string; href?: string; portrait?: string; children: PersonNode[] };
+const { node } = Astro.props as { node?: PersonNode };
+
+const agents = node ? [] : await getPortalAgents();
+const agentsBySlug = new Map(agents.map((agent) => [agent.slug, agent]));
+const assigned = new Set(groups.flatMap(({ positions }) => positions.map(({ slug }) => slug)));
+const otherAgents = agents.filter(({ slug }) => !assigned.has(slug));
+const mediaIds = [...new Set(agents.map((agent) => (agent as typeof agent & { featured_media?: number }).featured_media).filter((id) => Boolean(id)))];
+const portraits = new Map<number, string>();
+if (mediaIds.length > 0) {
+  const url = new URL('/wp-json/wp/v2/media', getCmsUrl());
+  url.search = new URLSearchParams({ include: mediaIds.join(','), per_page: '100', _fields: 'id,source_url,media_details' }).toString();
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (response.ok) {
+      const media = await response.json() as { id: number; source_url: string; media_details?: { sizes?: { thumbnail?: { source_url: string } } } }[];
+      for (const item of media) portraits.set(item.id, item.media_details?.sizes?.thumbnail?.source_url ?? item.source_url);
+    }
+  } catch {
+    // La fiche reste consultable si la médiathèque ne répond pas.
+  }
+}
+
+function agentPortrait(slug: string, mediaId?: number) {
+  const cmsPortrait = mediaId ? portraits.get(mediaId) : undefined;
+  if (cmsPortrait) return cmsPortrait;
+  if (!/^[a-z0-9-]+$/.test(slug)) return undefined;
+
+  const filename = slug + '.jpeg';
+  if (existsSync(resolve('public', 'images', 'agents', filename))) {
+    return '/images/agents/' + filename;
+  }
+}
+
+const roster = node ? [] : groups.map(({ title, positions }) => {
+  const nodes: PersonNode[] = [];
+  for (const { slug, name, role, level = 0 } of positions) {
+    const agent = slug ? agentsBySlug.get(slug) : undefined;
+    const mediaId = (agent as (typeof agent & { featured_media?: number }))?.featured_media;
+    const person: PersonNode = {
+      role,
+      label: agent?.title.rendered,
+      name: name ?? (slug ? 'Fiche indisponible' : 'Responsable non renseigné'),
+      href: agent ? '/mairie/agents/' + agent.slug + '/' : undefined,
+      portrait: slug ? agentPortrait(slug, mediaId) : undefined,
+      children: [],
+    };
+    if (level > 0) nodes[level - 1].children.push(person);
+    nodes[level] = person;
+  }
+  return { title, lead: nodes[0] };
+});
+const Card = node?.href ? 'a' : 'div';
+---
+{node ? (
+  <li class="tree-person">
+    <Card class="person" href={node.href}>
+      {node.portrait ? (
+        <img class="portrait" src={node.portrait} alt="" loading="lazy" decoding="async" width="44" height="44" />
+      ) : <span class="avatar" aria-hidden="true"></span>}
+      <span class="identity">
+        {node.label ? <strong set:html={node.label}></strong> : <strong>{node.name}</strong>}
+        <span class="function">{node.role}</span>
+      </span>
+    </Card>
+    {node.children.length > 0 && (
+      <ul class="reports" role="list">
+        {node.children.map((child) => <Astro.self node={child} />)}
+      </ul>
+    )}
+  </li>
+) : (
+<Base title="Équipe municipale" description="Les agents et responsables municipaux de Kafountine.">
+  <section class="page-hero">
+    <div class="container narrow">
+      <a class="text-link" href="/mairie/">← La mairie</a>
+      <h1>Équipe municipale</h1>
+      <p>Retrouvez les agents et les responsables de l’administration communale de Kafountine.</p>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="agents-title">
+    <div class="container">
+      <div class="section-heading">
+        <h2 id="agents-title">Agents et responsables</h2>
+        <a class="text-link" href="/conseil/">Consulter le Conseil municipal</a>
+      </div>
+      <div class="organigramme">
+        <div class="root">Mairie</div>
+        <div class="org-primary">
+          {roster.slice(0, 2).map(({ title, lead }, index) => (
+            <section class="department" aria-labelledby={"department-" + index}>
+              <h3 id={"department-" + index}>{title}</h3>
+              <ul class="positions" role="list"><Astro.self node={lead} /></ul>
+            </section>
+          ))}
+        </div>
+        <section class="org-subordinate" aria-labelledby="subordinate-title">
+          <h3 id="subordinate-title">Divisions rattachées au secrétariat municipal</h3>
+          <div class="org-divisions">
+            {roster.slice(2).map(({ title, lead }, index) => (
+              <section class="department" aria-labelledby={"division-" + index}>
+                <h4 id={"division-" + index}>{title}</h4>
+                <ul class="positions" role="list"><Astro.self node={lead} /></ul>
+              </section>
+            ))}
+          </div>
+        </section>
+      </div>
+      {otherAgents.length > 0 && (
+        <section class="other-agents" aria-labelledby="other-agents-title">
+          <h3 id="other-agents-title">Autres fiches d’agents</h3>
+          <ul class="member-grid" role="list">
+            {otherAgents.map((agent) => {
+              const portrait = agentPortrait(agent.slug, (agent as typeof agent & { featured_media?: number }).featured_media);
+              return (
+                <li>
+                  <a class="member-card" href={'/mairie/agents/' + agent.slug + '/'}>
+                    {portrait && <img class="portrait" src={portrait} alt="" loading="lazy" decoding="async" width="44" height="44" />}
+                    <span set:html={agent.title.rendered}></span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+    </div>
+  </section>
+</Base>
+)}
+
+<style>
+  .organigramme {
+    --org-blue: #005b96;
+    --org-ink: #123652;
+    --org-line: #79afcf;
+  }
+
+  .root, .department h3 {
+    margin: 0;
+    background: var(--org-blue);
+    color: white;
+    font-family: var(--font-family-heading);
+    font-weight: 750;
+  }
+
+  .root {
+    width: fit-content;
+    margin-inline: auto;
+    padding: .55rem clamp(2.5rem, 8vw, 7rem);
+    border-block-start: .25rem solid #f49226;
+    border-radius: .6rem;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+  }
+
+  .org-primary, .org-divisions { display: grid; gap: .85rem; }
+  .org-primary, .org-subordinate, .org-divisions { position: relative; padding-top: 1.35rem; }
+  .org-primary::before, .org-subordinate::before, .org-divisions::before {
+    content: ''; position: absolute; inset: 0 auto auto 50%; height: 1.35rem; border-left: 2px solid var(--org-line);
+  }
+  .org-subordinate > h3 {
+    width: fit-content; margin: 0 auto; padding: .48rem .72rem; text-align: center;
+    border: 1px solid var(--org-line); border-radius: .45rem; color: var(--org-ink); background: #fff;
+    font-size: var(--title-size-5); font-weight: 700; line-height: 1.3;
+  }
+  .department {
+    position: relative; min-width: 0; padding: .75rem; border: 1px solid #c5dfed;
+    border-radius: .85rem; background: #edf7fc;
+  }
+  .department h3, .department h4 {
+    position: relative; margin: 0; padding: .6rem .8rem; border-inline-start: .3rem solid #f49226;
+    border-radius: .45rem; background: var(--org-blue); color: white; font: 700 var(--title-size-5)/var(--line-height-heading) var(--font-family-heading);
+  }
+  .positions, .reports, .other-agents ul { margin: 0; padding: 0; list-style: none; }
+  .positions { padding-top: .8rem; }
+  .positions > .tree-person::before {
+    content: ''; position: absolute; left: 50%; top: -.8rem; height: .8rem; border-left: 2px solid var(--org-line);
+  }
+  .tree-person { position: relative; min-width: 0; }
+  .reports { position: relative; margin-inline-start: .65rem; padding-inline-start: 1rem; }
+  .reports > .tree-person { padding-top: .55rem; }
+  .reports > .tree-person::before {
+    content: ''; position: absolute; top: 0; bottom: 0; left: -1rem; border-left: 2px solid var(--org-line);
+  }
+  .reports > .tree-person::after {
+    content: ''; position: absolute; top: 1.55rem; left: -1rem; width: 1rem; border-top: 2px solid var(--org-line);
+  }
+  .reports > .tree-person:last-child::before { bottom: auto; height: 1.55rem; }
+  .person {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    min-height: 3.4rem;
+    padding: .48rem .6rem;
+    border: 1px solid #cadfeb;
+    border-radius: .55rem;
+    background: white;
+    color: var(--org-ink);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .positions > .tree-person > .person { border-color: var(--org-blue); }
+  a.person:hover strong, a.person:focus-visible strong { text-decoration: underline; }
+
+  .portrait { flex: 0 0 2.75rem; width: 2.75rem; height: 2.75rem; border-radius: 50%; object-fit: cover; border: 1px solid #edab70; }
+
+  .avatar {
+    flex: 0 0 1.9rem;
+    height: 1.9rem;
+    border: 1px solid #edab70;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 36%, var(--org-blue) 16%, transparent 18%),
+      radial-gradient(ellipse at 50% 92%, var(--org-blue) 34%, transparent 36%),
+      #edf7fc;
+  }
+
+  .identity { display: grid; gap: .1rem; min-width: 0; line-height: 1.3; }
+  .identity strong { font-size: var(--body-size-s); }
+  .function { color: #934100; font-size: var(--body-size-s); font-weight: 650; }
+
+  .other-agents { margin-top: 1.75rem; }
+  .other-agents h3 { margin-bottom: .7rem; }
+  .other-agents .member-card { display: flex; align-items: center; gap: .65rem; height: 100%; }
+
+  @media (max-width: 64.99rem) {
+    .org-primary, .org-divisions { margin-inline-start: .45rem; padding-inline-start: .85rem; }
+    .org-primary::before, .org-divisions::before { left: 0; height: 100%; }
+    .org-primary > .department::before, .org-divisions > .department::before {
+      content: ''; position: absolute; top: 1.65rem; left: -.85rem; width: .85rem; border-top: 2px solid var(--org-line);
+    }
+  }
+
+  @media (min-width: 65rem) {
+    .org-primary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .org-primary > :last-child { grid-column: span 2; }
+    .org-primary::after, .org-divisions::after {
+      content: ''; position: absolute; top: .66rem; border-top: 2px solid var(--org-line);
+    }
+    .org-primary::after { inset-inline: 16.25% 32.9%; }
+    .org-divisions::after { inset-inline: 16.25%; }
+    .org-primary > .department::before, .org-divisions > .department::before {
+      content: ''; position: absolute; top: -.69rem; left: 50%; height: .69rem; border-left: 2px solid var(--org-line);
+    }
+    .org-subordinate::before { left: 67.1%; }
+    .org-subordinate > h3 { margin-inline-start: 67.1%; transform: translateX(-50%); white-space: nowrap; }
+    .org-divisions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .org-divisions::before { left: 67.1%; height: .66rem; }
+    .org-primary > :last-child .positions > .tree-person > .reports {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.35rem;
+    }
+  }
+</style>
