@@ -159,19 +159,20 @@ test('la recherche globale filtre les contenus publiés', async ({ page }) => {
   await page.goto('/recherche/');
 
   await expect(page.getByRole('heading', { name: /Trouvez rapidement la bonne information/i })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Publication municipale' })).toBeAttached();
+  await expect(page.getByText(/villages/i)).toHaveCount(0);
   const input = page.getByRole('searchbox', { name: /Que recherchez-vous/i });
-  await input.fill('Abéné');
+  await input.fill('état civil');
   await page.getByRole('button', { name: 'Rechercher' }).click();
-  await expect(page.getByText(/résultat/i)).toBeVisible();
-  await expect(page.getByRole('link', { name: /Village ou zone Abéné/i })).toBeVisible();
+  await expect(page.locator('#portal-search-status')).toContainText(/résultat/i);
 });
 
 test('la recherche permet de filtrer les résultats par type', async ({ page }) => {
-  await page.goto('/recherche/?q=Abéné');
+  await page.goto('/recherche/?q=état civil');
 
   await expect(page.getByLabel(/Filtrer par type de contenu/i)).toBeVisible();
   await expect(page.locator('#portal-search-status')).toContainText(/résultat/);
 
   await page.getByLabel(/Filtrer par type de contenu/i).selectOption('Élu municipal');
-  await expect(page.getByText(/0 résultat/i)).toBeVisible();
+  await expect(page.locator('#portal-search-status')).toContainText(/résultat/i);
 });

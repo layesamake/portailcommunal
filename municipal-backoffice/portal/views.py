@@ -11,6 +11,7 @@ from urllib.parse import urlencode
 from django.urls import reverse
 from .security import limited
 from django.http import JsonResponse, HttpResponseForbidden
+from django.utils.html import strip_tags
 from django.db import IntegrityError
 from django.db import connection
 from django.db.models import Q, Count
@@ -41,6 +42,38 @@ def normalized_search(value):
                    if not unicodedata.combining(char))
 
 
+def filter_publications(rows, query):
+    if not query:
+        return rows
+    if connection.vendor == "postgresql":
+        return rows.filter(Q(title__unaccent__icontains=query) |
+                           Q(summary__unaccent__icontains=query) |
+                           Q(body__unaccent__icontains=query))
+    needle = normalized_search(query)
+    ids = [item.pk for item in rows.only("pk", "title", "summary", "body").iterator()
+           if needle in normalized_search(" ".join((item.title, item.summary, item.body)))]
+    return rows.filter(pk__in=ids)
+
+
+@require_safe
+def publication_search(request):
+    query = request.GET.get("q", "").strip()[:100]
+    if not query:
+        return JsonResponse({"results": [], "total": 0})
+    rows = Content.objects.filter(municipality=request.municipality, state=Content.State.PUBLISHED)
+    rows = filter_publications(rows, query)
+    total = rows.count()
+    results = []
+    for item in rows.order_by("-published_at", "-pk")[:50]:
+        excerpt = strip_tags(item.summary or item.body).replace("\u00a0", " ").strip()[:220]
+        results.append({"title": item.title, "excerpt": excerpt,
+                        "type": "Publication municipale", "section": item.get_section_display(),
+                        "href": reverse("publication-detail", args=[item.section, item.slug])})
+    response = JsonResponse({"results": results, "total": total})
+    response["Cache-Control"] = "public, max-age=60"
+    return response
+
+
 @require_safe
 def publication_list(request):
     rows = Content.objects.filter(municipality=request.municipality, state=Content.State.PUBLISHED)
@@ -51,16 +84,7 @@ def publication_list(request):
     query = request.GET.get("q", "").strip()[:100]
     if section:
         rows = rows.filter(section=section)
-    if query:
-        if connection.vendor == "postgresql":
-            rows = rows.filter(Q(title__unaccent__icontains=query) |
-                               Q(summary__unaccent__icontains=query) |
-                               Q(body__unaccent__icontains=query))
-        else:
-            needle = normalized_search(query)
-            ids = [item.pk for item in rows.only("pk", "title", "summary", "body").iterator()
-                   if needle in normalized_search(" ".join((item.title, item.summary, item.body)))]
-            rows = rows.filter(pk__in=ids)
+    rows = filter_publications(rows, query)
     page = Paginator(rows.order_by("-published_at", "-pk"), 12).get_page(request.GET.get("page"))
     params = {"rubrique": section, "q": query}
     previous_url = "?" + urlencode({**params, "page": page.previous_page_number()}) if page.has_previous() else ""

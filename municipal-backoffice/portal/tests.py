@@ -229,6 +229,7 @@ class MunicipalSecurityTests(TestCase):
         self.assertEqual([r["slug"] for r in rows], ["mairie"])
         self.assertNotIn("author", rows[0])
 
+    @override_settings(PRODUCTION=False, SECURE_SSL_REDIRECT=False)
     def test_publication_register_filters_searches_and_paginates(self):
         for index in range(14):
             Content.objects.create(municipality=self.a, section="services", slug=f"service-{index}",
@@ -255,6 +256,27 @@ class MunicipalSecurityTests(TestCase):
         empty = self.client.get("/publications/", {"rubrique": "participation"})
         self.assertContains(empty, "Aucune publication trouvée")
         self.assertEqual(self.client.head("/publications/").status_code, 200)
+
+    @override_settings(ALLOWED_HOSTS=["*"], PRODUCTION=False, SECURE_SSL_REDIRECT=False)
+    def test_general_search_exposes_only_published_local_content(self):
+        MunicipalityDomain.objects.create(municipality=self.b, hostname="ville.example.org", verified=True, active=True)
+        self.content.title = "État civil"
+        self.content.summary = "Actes et démarches"
+        self.content.state = Content.State.PUBLISHED
+        self.content.published_at = timezone.now()
+        self.content.save()
+        self.other.title = "État civil privé"
+        self.other.save()
+        response = self.client.get("/publications/rechercher/", {"q": "etat civil"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["total"], 1)
+        self.assertEqual(response.json()["results"][0]["href"], "/publications/mairie/mairie/")
+        self.assertNotIn("privé", str(response.json()))
+        self.assertEqual(self.client.get("/publications/rechercher/", {"q": ""}).json()["results"], [])
+        self.assertEqual(self.client.head("/publications/rechercher/").status_code, 200)
+        other = self.client.get("/publications/rechercher/", {"q": "etat civil"}, HTTP_HOST="ville.example.org")
+        self.assertEqual(other.json()["total"], 1)
+        self.assertEqual(other.json()["results"][0]["title"], "État civil privé")
 
     def test_admin_scope_and_publication(self):
         client = self.verified_client(self.validator, self.device)

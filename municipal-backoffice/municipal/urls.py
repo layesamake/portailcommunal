@@ -15,6 +15,7 @@ urlpatterns = [
     path("admin/", site.urls),
     path("api/publications/", views.publications),
     path("publications/", views.publication_list, name="publication-list"),
+    path("publications/rechercher/", views.publication_search, name="publication-search"),
     path("publications/<slug:section>/<slug:slug>/", views.publication_detail, name="publication-detail"),
     path("citoyen/", views.citizen_home, name="citizen-home"),
     path("citoyen/connexion/", views.citizen_login, name="citizen-login"),

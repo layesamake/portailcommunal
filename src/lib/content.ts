@@ -610,13 +610,12 @@ function searchText(value: { rendered: string }): string {
 }
 
 export async function getPortalSearchEntries(): Promise<PortalSearchEntry[]> {
-  const [services, agents, members, commissions, sessions, zones, projects, markets, demarches, events, alerts, documents] = await Promise.all([
+  const [services, agents, members, commissions, sessions, projects, markets, demarches, events, alerts, documents] = await Promise.all([
     getPortalServices(),
     getPortalAgents(),
     getPortalCouncilMembers(),
     getPortalCommissions(),
     getPortalSessions(),
-    getPortalZones(),
     getPortalProjects(),
     getPortalMarkets(),
     getPortalDemarches(),
@@ -655,12 +654,6 @@ export async function getPortalSearchEntries(): Promise<PortalSearchEntry[]> {
       excerpt: searchText(session.excerpt) || searchText(session.content),
       type: 'Session du conseil municipal',
       href: `/conseil/sessions/${session.slug}/`,
-    })),
-    ...zones.map((zone) => ({
-      title: zone.name,
-      excerpt: `${zone.count} contenus territoriaux associés`,
-      type: 'Village ou zone',
-      href: '/villages/',
     })),
     ...projects.map((project) => ({
       title: searchText(project.title),

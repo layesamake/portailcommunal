@@ -15,16 +15,16 @@ const supportedSearchTypes = [
   'Projet municipal',
   'Service municipal',
   'Session du conseil municipal',
-  'Village ou zone',
+  'Publication municipale',
 ];
 const searchTypes = [...new Set([...supportedSearchTypes, ...entries.map((entry) => entry.type)])].sort((a, b) => a.localeCompare(b, 'fr'));
 ---
-<Base title="Recherche" description="Recherchez un service, un élu, une commission ou un village sur le portail citoyen de Kafountine.">
+<Base title="Recherche générale" description="Recherchez dans les pages du portail et les publications municipales de Kafountine.">
   <section class="page-hero">
     <div class="container narrow">
       <p class="eyebrow">RECHERCHE</p>
       <h1>Trouvez rapidement la bonne information.</h1>
-      <p>Recherchez dans les services municipaux, le conseil municipal, les villages et les informations publiques publiées sur le portail.</p>
+      <p>Recherchez dans les pages du portail et les contenus publiés par la mairie : services, démarches, projets, documents et vie communale.</p>
     </div>
   </section>
   <section class="section">
@@ -32,7 +32,7 @@ const searchTypes = [...new Set([...supportedSearchTypes, ...entries.map((entry)
       <form class="search-form" id="portal-search-form" role="search">
         <label for="portal-search-input">Que recherchez-vous ?</label>
         <div class="search-form-row">
-          <input id="portal-search-input" name="q" type="search" placeholder="Ex. état civil, Abéné, sécurité…" autocomplete="off" />
+          <input id="portal-search-input" name="q" type="search" maxlength="100" placeholder="Ex. état civil, budget, sécurité…" autocomplete="off" />
           <button class="button button-primary" type="submit">Rechercher</button>
         </div>
       </form>
@@ -48,7 +48,7 @@ const searchTypes = [...new Set([...supportedSearchTypes, ...entries.map((entry)
       <noscript>
         <div class="empty-state">
           <h2>La recherche nécessite JavaScript.</h2>
-          <p>Vous pouvez parcourir directement les <a href="/services/">services municipaux</a>, le <a href="/conseil/">conseil municipal</a> et les <a href="/villages/">villages</a>.</p>
+          <p>Vous pouvez parcourir directement les <a href="/services/">services municipaux</a>, les <a href="/demarches/">démarches</a> et les <a href="/publications/">publications</a>.</p>
         </div>
       </noscript>
     </div>
@@ -56,7 +56,16 @@ const searchTypes = [...new Set([...supportedSearchTypes, ...entries.map((entry)
 </Base>
 
 <script define:vars={{ entries }}>
-  const searchEntries = entries;
+  const decodeHtml = (value) => {
+    const field = document.createElement('textarea');
+    field.innerHTML = value;
+    return field.value;
+  };
+  const searchEntries = entries.map((entry) => ({
+    ...entry,
+    title: decodeHtml(entry.title),
+    excerpt: decodeHtml(entry.excerpt),
+  }));
   const form = document.querySelector('#portal-search-form');
   const input = document.querySelector('#portal-search-input');
   const typeFilter = document.querySelector('#portal-search-type');
@@ -65,7 +74,10 @@ const searchTypes = [...new Set([...supportedSearchTypes, ...entries.map((entry)
 
   const normalise = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
-  const render = (rawQuery, rawType) => {
+  let requestSerial = 0;
+
+  const render = async (rawQuery, rawType) => {
+    const serial = ++requestSerial;
     const query = normalise(rawQuery);
     const selectedType = rawType || '';
     results.replaceChildren();
@@ -74,12 +86,38 @@ const searchTypes = [...new Set([...supportedSearchTypes, ...entries.map((entry)
       return;
     }
 
-    const matches = searchEntries
-      .filter((entry) => (!selectedType || entry.type === selectedType) && normalise(`${entry.title} ${entry.excerpt} ${entry.type}`).includes(query))
-      .slice(0, 50);
-    status.textContent = matches.length === 1 ? '1 résultat trouvé.' : `${matches.length} résultats trouvés.`;
+    status.textContent = 'Recherche en cours…';
+    const staticMatches = searchEntries.filter((entry) =>
+      (!selectedType || entry.type === selectedType) &&
+      normalise(`${entry.title} ${entry.excerpt} ${entry.type}`).includes(query));
+    let municipalMatches = [];
+    let municipalTotal = 0;
+    let municipalUnavailable = false;
+    if (!selectedType || selectedType === 'Publication municipale') {
+      try {
+        const response = await fetch(`/publications/rechercher/?q=${encodeURIComponent(rawQuery.trim())}`, {
+          headers: { Accept: 'application/json' }, credentials: 'omit',
+        });
+        if (!response.ok) throw new Error('Recherche municipale indisponible');
+        const data = await response.json();
+        municipalMatches = Array.isArray(data.results) ? data.results : [];
+        municipalTotal = Number(data.total) || 0;
+      } catch {
+        municipalUnavailable = true;
+      }
+    }
+    if (serial !== requestSerial) return;
 
-    if (matches.length === 0) {
+    const publishedTitles = new Set(municipalMatches.map((entry) => normalise(entry.title)));
+    const uniqueStatic = staticMatches.filter((entry) => !publishedTitles.has(normalise(entry.title)));
+    const matches = [...municipalMatches, ...uniqueStatic];
+    const shown = matches.slice(0, 50);
+    const total = municipalTotal + uniqueStatic.length;
+    status.textContent = `${total} résultat${total === 1 ? '' : 's'} trouvé${total === 1 ? '' : 's'}` +
+      (total > shown.length ? ` · ${shown.length} premiers affichés` : '') +
+      (municipalUnavailable ? ' · Les publications récentes sont momentanément indisponibles.' : '.');
+
+    if (shown.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'empty-state';
       empty.innerHTML = '<h2>Aucun résultat pour ces critères.</h2><p>Modifiez le mot-clé ou le type de contenu sélectionné.</p>';
@@ -87,13 +125,13 @@ const searchTypes = [...new Set([...supportedSearchTypes, ...entries.map((entry)
       return;
     }
 
-    for (const entry of matches) {
+    for (const entry of shown) {
       const card = document.createElement('a');
       card.className = 'search-result-card';
       card.href = entry.href;
       const type = document.createElement('span');
       type.className = 'card-label';
-      type.textContent = entry.type;
+      type.textContent = entry.section ? `${entry.type} · ${entry.section}` : entry.type;
       const title = document.createElement('h2');
       title.textContent = entry.title;
       const excerpt = document.createElement('p');
