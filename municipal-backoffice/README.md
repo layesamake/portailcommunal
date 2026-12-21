@@ -30,7 +30,7 @@ Le rédacteur crée un brouillon. Un agent ayant le droit de publication peut le
 
 Dans les champs de texte enrichi, le bouton Image ouvre la médiathèque de la commune. Les agents peuvent ajouter des fichiers JPEG, PNG ou WebP de 5 Mo maximum. Le serveur les vérifie, retire les métadonnées et les convertit en WebP. Une image de brouillon est accessible aux agents autorisés ; elle devient publique lorsqu’un contenu publié de la même commune la référence. Les vidéos restent insérées par lien YouTube ou Vimeo. Le volume Docker `mediafiles` doit être sauvegardé avec la base de données.
 
-Les contenus publiés apparaissent immédiatement dans `/publications/`. Le registre public affiche les six rubriques, permet de rechercher dans les titres, résumés et textes, et répartit les résultats sur plusieurs pages. Chaque fiche possède sa page détaillée. Les résultats restent limités à la commune du domaine visité.
+Les contenus publiés apparaissent immédiatement dans `/publications/`. Le registre public affiche les six rubriques, permet de rechercher sans tenir compte des accents dans les titres, résumés et textes, et répartit les résultats sur plusieurs pages. Chaque fiche possède sa page détaillée. Les résultats restent limités à la commune du domaine visité.
 
 ## Publication du portail
 

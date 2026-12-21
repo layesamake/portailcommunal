@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Publications officielles de la commune de {{ municipality.name }} : services, démarches, projets et informations municipales.">
-  <title>{% block title %}Publications municipales{% endblock %} · Commune de {{ municipality.name }}</title>
+  <meta name="description" content="Publications officielles de {{ municipality.name }} : services, démarches, projets et informations municipales.">
+  <title>{% block title %}Publications municipales{% endblock %} · {{ municipality.name }}</title>
   <style>
     :root { color-scheme:light; --navy:#123b5d; --dark:#0b2941; --gold:#f3b34c; --paper:#fffdf9; --ink:#173042; --muted:#5b6b75; --line:#d9e1e5; }
     * { box-sizing:border-box; }
@@ -82,8 +82,8 @@
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
   <div class="utility"><div class="wrap"><span>Portail officiel de la commune</span><a href="/contact/">Contact et horaires</a></div></div>
-  <header class="site-head"><div class="wrap"><a class="brand" href="/"><small>Commune de</small><strong>{{ municipality.name }}</strong></a><nav class="site-links" aria-label="Navigation principale"><a href="/">Accueil</a><a href="{% url 'publication-list' %}" aria-current="page">Publications</a><a href="/citoyen/">Espace citoyen</a></nav></div></header>
+  <header class="site-head"><div class="wrap"><a class="brand" href="/"><small>Portail municipal</small><strong>{{ municipality.name }}</strong></a><nav class="site-links" aria-label="Navigation principale"><a href="/">Accueil</a><a href="{% url 'publication-list' %}" aria-current="page">Publications</a><a href="/citoyen/">Espace citoyen</a></nav></div></header>
   <main id="contenu">{% block main %}{% endblock %}</main>
-  <footer class="foot"><div class="wrap"><span>Commune de {{ municipality.name }} · Informations publiées sous sa responsabilité.</span><a href="/">Retour au portail</a></div></footer>
+  <footer class="foot"><div class="wrap"><span>{{ municipality.name }} · Informations publiées sous sa responsabilité.</span><a href="/">Retour au portail</a></div></footer>
 </body>
 </html>

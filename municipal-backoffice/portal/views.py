@@ -12,10 +12,12 @@ from django.urls import reverse
 from .security import limited
 from django.http import JsonResponse, HttpResponseForbidden
 from django.db import IntegrityError
+from django.db import connection
 from django.db.models import Q, Count
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_safe, require_http_methods, require_POST
+import unicodedata
 from .models import Municipality, Content, CitizenCase, AuditEvent, Section
 from .record_models import public_details
 from .rich_text import rich_api_value
@@ -34,7 +36,12 @@ def publications(request):
     response["Cache-Control"] = "public, max-age=60"
     return response
 
-@require_GET
+def normalized_search(value):
+    return "".join(char for char in unicodedata.normalize("NFKD", value.casefold())
+                   if not unicodedata.combining(char))
+
+
+@require_safe
 def publication_list(request):
     rows = Content.objects.filter(municipality=request.municipality, state=Content.State.PUBLISHED)
     counts = {entry["section"]: entry["total"] for entry in rows.values("section").annotate(total=Count("pk"))}
@@ -45,7 +52,15 @@ def publication_list(request):
     if section:
         rows = rows.filter(section=section)
     if query:
-        rows = rows.filter(Q(title__icontains=query) | Q(summary__icontains=query) | Q(body__icontains=query))
+        if connection.vendor == "postgresql":
+            rows = rows.filter(Q(title__unaccent__icontains=query) |
+                               Q(summary__unaccent__icontains=query) |
+                               Q(body__unaccent__icontains=query))
+        else:
+            needle = normalized_search(query)
+            ids = [item.pk for item in rows.only("pk", "title", "summary", "body").iterator()
+                   if needle in normalized_search(" ".join((item.title, item.summary, item.body)))]
+            rows = rows.filter(pk__in=ids)
     page = Paginator(rows.order_by("-published_at", "-pk"), 12).get_page(request.GET.get("page"))
     params = {"rubrique": section, "q": query}
     previous_url = "?" + urlencode({**params, "page": page.previous_page_number()}) if page.has_previous() else ""
@@ -56,7 +71,7 @@ def publication_list(request):
         "query": query, "page": page, "previous_url": previous_url, "next_url": next_url,
         "total": sum(counts.values()), "municipality": request.municipality})
 
-@require_GET
+@require_safe
 def publication_detail(request, section, slug):
     item = get_object_or_404(Content, municipality=request.municipality,
         section=section, slug=slug, state=Content.State.PUBLISHED)

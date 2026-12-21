@@ -1,7 +1,7 @@
 {% extends "portal/publications_base.html" %}
 {% block title %}Publications municipales{% endblock %}
 {% block main %}
-<section class="hero"><div class="wrap"><div class="breadcrumb"><a href="/">Accueil</a> / Publications</div><h1>Publications municipales</h1><p>Retrouvez les informations officielles, les démarches et les projets publiés par la commune de {{ municipality.name }}.</p></div></section>
+<section class="hero"><div class="wrap"><div class="breadcrumb"><a href="/">Accueil</a> / Publications</div><h1>Publications municipales</h1><p>Retrouvez les informations officielles, les démarches et les projets publiés par {{ municipality.name }}.</p></div></section>
 <div class="wrap main">
   <nav aria-label="Rubriques municipales"><ul class="section-tabs"><li><a href="{% url 'publication-list' %}"{% if not selected_section %} aria-current="page"{% endif %}>Toutes les rubriques <small>{{ total }}</small></a></li>{% for section in sections %}<li><a href="?rubrique={{ section.key }}"{% if section.active %} aria-current="page"{% endif %}>{{ section.label }} <small>{{ section.count }}</small></a></li>{% endfor %}</ul></nav>
   <form class="finder" action="{% url 'publication-list' %}" method="get" role="search">{% if selected_section %}<input type="hidden" name="rubrique" value="{{ selected_section }}">{% endif %}<label for="publication-search">Rechercher une publication<input id="publication-search" name="q" type="search" value="{{ query }}" maxlength="100" placeholder="Titre, service, démarche ou projet"></label><button type="submit">Rechercher</button></form>

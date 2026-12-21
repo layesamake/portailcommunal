@@ -245,10 +245,16 @@ class MunicipalSecurityTests(TestCase):
         search = self.client.get("/publications/", {"q": "Service municipal 13"})
         self.assertContains(search, "1 résultat")
         self.assertNotContains(search, "Secret")
+        accented = Content.objects.create(municipality=self.a, section="services", slug="etat-civil",
+            title="État civil", body="Démarches d’état civil", author=self.editor,
+            state=Content.State.PUBLISHED, published_at=timezone.now())
+        without_accent = self.client.get("/publications/", {"q": "etat civil"})
+        self.assertContains(without_accent, accented.title)
         escaped = self.client.get("/publications/", {"q": "<script>alert(1)</script>"})
         self.assertNotContains(escaped, "<script>", html=False)
         empty = self.client.get("/publications/", {"rubrique": "participation"})
         self.assertContains(empty, "Aucune publication trouvée")
+        self.assertEqual(self.client.head("/publications/").status_code, 200)
 
     def test_admin_scope_and_publication(self):
         client = self.verified_client(self.validator, self.device)

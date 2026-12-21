@@ -15,6 +15,7 @@ CSRF_TRUSTED_ORIGINS = [v for v in os.environ.get("MUNICIPAL_CSRF_ORIGINS", "").
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
+    "django.contrib.postgres",
     "django_otp", "django_otp.plugins.otp_totp", "portal",
 ]
 MIDDLEWARE = [
