@@ -1,0 +1,24 @@
+{% extends 'admin/base_site.html' %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'portal/municipal-admin.css' %}">{% endblock %}
+{% block content %}
+<div class="municipal-dashboard">
+  {% if municipal_sections %}
+  <section aria-labelledby="sections-heading">
+    <h2 id="sections-heading">Rubriques du portail</h2>
+    <p>Consultez les contenus de chaque rubrique ou créez un brouillon.</p>
+    {% include 'admin/municipal_sections.html' %}
+  </section>
+  {% endif %}
+  <section aria-labelledby="operations-heading" class="municipal-operations">
+    <h2 id="operations-heading">Suivi municipal</h2>
+    {% for app in app_list %}{% for model in app.models %}
+      {% if model.object_name != 'Content' %}
+      <div class="municipal-operation">
+        {% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}
+      </div>
+      {% endif %}
+    {% endfor %}{% endfor %}
+  </section>
+</div>
+{% endblock %}

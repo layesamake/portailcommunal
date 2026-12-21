@@ -1,0 +1,10 @@
+.municipal-dashboard { width: 100%; max-width: 1100px; }
+.municipal-dashboard h2 { margin: 0 0 12px; font-size: 22px; }
+.municipal-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 20px 0; }
+.municipal-card, .municipal-operation { border: 1px solid var(--hairline-color); border-radius: 8px; padding: 18px; background: var(--darkened-bg); }
+.municipal-card h3 { font-size: 17px; margin: 0 0 16px; }
+.municipal-links, .municipal-navigation { display: flex; flex-wrap: wrap; gap: 12px; }
+.municipal-links a, .municipal-navigation a { text-decoration: underline; }
+.municipal-navigation { align-items: center; margin-bottom: 20px; padding: 12px; background: var(--darkened-bg); }
+.municipal-operations { margin-top: 32px; }
+.municipal-operation { margin-bottom: 8px; padding: 12px 18px; }

@@ -1,0 +1,11 @@
+<div class="municipal-sections">
+  {% for section in municipal_sections %}
+  <article class="municipal-card">
+    <h3>{% if section.list_url %}<a href="{{ section.list_url }}">{{ section.label }}</a>{% else %}{{ section.label }}{% endif %}</h3>
+    <div class="municipal-links">
+      {% if section.list_url %}<a href="{{ section.list_url }}">Voir les contenus</a>{% endif %}
+      {% if section.add_url %}<a href="{{ section.add_url }}">Ajouter un contenu</a>{% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>

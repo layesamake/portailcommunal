@@ -42,6 +42,17 @@ class MunicipalSecurityTests(TestCase):
         client = self.verified_client(self.validator, self.device)
         self.assertEqual(client.get("/admin/").status_code, 200)
 
+    def test_french_section_dashboard(self):
+        client = self.verified_client(self.editor, TOTPDevice.objects.create(user=self.editor, confirmed=True))
+        response = client.get("/admin/")
+        for label in ["La mairie", "Démarches et services", "Projets et réalisations", "Transparence", "Vie communale", "Participation citoyenne"]:
+            self.assertContains(response, label)
+        response = client.get("/admin/portal/content/add/?section=services")
+        self.assertEqual(response.context["adminform"].form.initial["section"], "services")
+        response = client.get("/admin/portal/content/?section__exact=services")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Mairie</a>", html=False)
+
     def test_platform_requires_superuser_and_otp(self):
         client = self.verified_client(self.validator, self.device)
         self.assertEqual(client.get("/plateforme/").status_code, 302)

@@ -1,0 +1,12 @@
+{% extends 'admin/change_list.html' %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'portal/municipal-admin.css' %}">{% endblock %}
+{% block content %}
+{% if municipal_sections %}
+<nav aria-label="Rubriques du portail" class="municipal-navigation">
+  <strong>Rubriques</strong>
+  {% for section in municipal_sections %}{% if section.list_url %}<a href="{{ section.list_url }}">{{ section.label }}</a>{% endif %}{% endfor %}
+</nav>
+{% endif %}
+{{ block.super }}
+{% endblock %}

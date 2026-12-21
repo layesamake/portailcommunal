@@ -52,18 +52,20 @@ class Content(models.Model):
         REVIEW = "review", "En relecture"
         PUBLISHED = "published", "Publié"
         ARCHIVED = "archived", "Archivé"
-    municipality = models.ForeignKey(Municipality, on_delete=models.PROTECT)
-    section = models.CharField(max_length=30, choices=Section.choices)
-    slug = models.SlugField(max_length=180)
-    title = models.CharField(max_length=200)
-    summary = models.CharField(max_length=400, blank=True)
-    body = models.TextField(max_length=30000)
-    state = models.CharField(max_length=12, choices=State.choices, default=State.DRAFT)
-    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="authored_content")
-    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="approved_content")
-    updated_at = models.DateTimeField(auto_now=True)
-    published_at = models.DateTimeField(null=True, blank=True)
+    municipality = models.ForeignKey(Municipality, verbose_name="Commune", on_delete=models.PROTECT)
+    section = models.CharField("Rubrique", max_length=30, choices=Section.choices)
+    slug = models.SlugField("Adresse courte", max_length=180)
+    title = models.CharField("Titre", max_length=200)
+    summary = models.CharField("Résumé", max_length=400, blank=True)
+    body = models.TextField("Texte", max_length=30000)
+    state = models.CharField("État", max_length=12, choices=State.choices, default=State.DRAFT)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="Auteur", on_delete=models.PROTECT, related_name="authored_content")
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="Validé par", null=True, blank=True, on_delete=models.PROTECT, related_name="approved_content")
+    updated_at = models.DateTimeField("Dernière modification", auto_now=True)
+    published_at = models.DateTimeField("Date de publication", null=True, blank=True)
     class Meta:
+        verbose_name = "contenu"
+        verbose_name_plural = "Contenus"
         constraints = [
             models.UniqueConstraint(fields=["municipality", "section", "slug"], condition=models.Q(state="published"), name="unique_published_slug"),
             models.UniqueConstraint(fields=["municipality", "section", "slug"], condition=models.Q(state__in=["draft", "review"]), name="unique_working_slug"),
@@ -81,25 +83,31 @@ class CitizenCase(models.Model):
         NEW = "new", "Reçu"
         PROCESSING = "processing", "En traitement"
         CLOSED = "closed", "Clôturé"
-    reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
-    municipality = models.ForeignKey(Municipality, on_delete=models.PROTECT)
-    citizen = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
-    kind = models.CharField(max_length=15, choices=Kind.choices)
-    subject = models.CharField(max_length=160)
-    description = models.TextField(max_length=4000)
-    state = models.CharField(max_length=15, choices=State.choices, default=State.NEW)
-    response = models.TextField(max_length=4000, blank=True)
-    created_at = models.DateTimeField(default=timezone.now, editable=False)
-    updated_at = models.DateTimeField(auto_now=True)
+    reference = models.UUIDField("Référence", default=uuid.uuid4, unique=True, editable=False)
+    municipality = models.ForeignKey(Municipality, verbose_name="Commune", on_delete=models.PROTECT)
+    citizen = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="Citoyen", on_delete=models.PROTECT)
+    kind = models.CharField("Type", max_length=15, choices=Kind.choices)
+    subject = models.CharField("Objet", max_length=160)
+    description = models.TextField("Description", max_length=4000)
+    state = models.CharField("État", max_length=15, choices=State.choices, default=State.NEW)
+    response = models.TextField("Réponse", max_length=4000, blank=True)
+    created_at = models.DateTimeField("Date de création", default=timezone.now, editable=False)
+    updated_at = models.DateTimeField("Dernière modification", auto_now=True)
+    class Meta:
+        verbose_name = "dossier citoyen"
+        verbose_name_plural = "Dossiers citoyens"
     def __str__(self):
         return str(self.reference)
 
 class AuditEvent(models.Model):
-    municipality = models.ForeignKey(Municipality, on_delete=models.PROTECT)
-    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
-    action = models.CharField(max_length=60)
-    object_ref = models.CharField(max_length=100)
-    created_at = models.DateTimeField(default=timezone.now)
+    municipality = models.ForeignKey(Municipality, verbose_name="Commune", on_delete=models.PROTECT)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="Agent", null=True, on_delete=models.SET_NULL)
+    action = models.CharField("Action", max_length=60)
+    object_ref = models.CharField("Référence de l’objet", max_length=100)
+    created_at = models.DateTimeField("Date de création", default=timezone.now)
+    class Meta:
+        verbose_name = "événement d’audit"
+        verbose_name_plural = "Journal d’audit"
 
 class RateBucket(models.Model):
     key = models.CharField(max_length=64, primary_key=True)

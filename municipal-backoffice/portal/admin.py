@@ -3,10 +3,31 @@ from django import forms
 from django.db import transaction, IntegrityError
 from django.http import HttpResponseForbidden
 from django.utils import timezone
+from django.urls import reverse
+from urllib.parse import urlencode
 from django_otp.admin import OTPAdminSite
-from .models import Municipality, StaffProfile, Content, CitizenCase, AuditEvent
+from .models import Municipality, StaffProfile, Content, CitizenCase, AuditEvent, Section
 
-site = OTPAdminSite(name="municipal_admin")
+class MunicipalAdminSite(OTPAdminSite):
+    index_template = "admin/municipal_index.html"
+
+    def index(self, request, extra_context=None):
+        context = dict(extra_context or {})
+        content_admin = self._registry[Content]
+        can_view = content_admin.has_view_or_change_permission(request)
+        can_add = content_admin.has_add_permission(request)
+        context["municipal_sections"] = section_links(can_view, can_add)
+        return super().index(request, context)
+
+def section_links(can_view, can_add):
+    listing = reverse("municipal_admin:portal_content_changelist")
+    adding = reverse("municipal_admin:portal_content_add")
+    return [{"label": label,
+             "list_url": listing + "?" + urlencode({"section__exact": value}) if can_view else "",
+             "add_url": adding + "?" + urlencode({"section": value}) if can_add else ""}
+            for value, label in Section.choices] if can_view or can_add else []
+
+site = MunicipalAdminSite(name="municipal_admin")
 site.site_header = "Administration municipale"
 site.site_title = "Portail municipal"
 site.index_title = "Gestion du portail"
@@ -18,6 +39,19 @@ def record(user, municipality_id, action, reference):
     AuditEvent.objects.create(actor=user, municipality_id=municipality_id, action=action, object_ref=str(reference))
 
 class ScopedAdmin(admin.ModelAdmin):
+    field_labels = {
+        "municipality": "Commune", "section": "Rubrique", "slug": "Adresse courte",
+        "title": "Titre", "summary": "Résumé", "body": "Texte", "state": "État",
+        "author": "Auteur", "approved_by": "Validé par", "published_at": "Date de publication",
+        "updated_at": "Dernière modification", "created_at": "Date de création", "reference": "Référence",
+        "citizen": "Citoyen", "kind": "Type", "subject": "Objet", "description": "Description",
+        "response": "Réponse", "actor": "Agent", "action": "Action", "object_ref": "Référence de l’objet",
+    }
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        field = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if field and db_field.name in self.field_labels:
+            field.label = self.field_labels[db_field.name]
+        return field
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         if request.user.is_superuser:
@@ -32,11 +66,16 @@ class ScopedAdmin(admin.ModelAdmin):
 
 @admin.register(Content, site=site)
 class ContentAdmin(ScopedAdmin):
+    change_list_template = "admin/municipal_content_list.html"
     list_display = ("title", "section", "state", "updated_at")
     list_filter = ("section", "state")
     search_fields = ("title", "slug")
     readonly_fields = ("state", "author", "approved_by", "published_at", "updated_at")
     actions = ("submit_review", "return_draft", "publish", "archive", "new_revision")
+    def changelist_view(self, request, extra_context=None):
+        context = dict(extra_context or {})
+        context["municipal_sections"] = section_links(self.has_view_or_change_permission(request), self.has_add_permission(request))
+        return super().changelist_view(request, context)
     def get_form(self, request, obj=None, **kwargs):
         base = super().get_form(request, obj, **kwargs)
         scope = municipality_id(request.user) if not request.user.is_superuser else None
