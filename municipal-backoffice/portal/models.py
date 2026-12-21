@@ -1,4 +1,5 @@
 import uuid
+import secrets
 from django.conf import settings
 from django.core.validators import RegexValidator
 from django.db import models
@@ -7,8 +8,31 @@ from django.utils import timezone
 class Municipality(models.Model):
     slug = models.SlugField(unique=True)
     name = models.CharField(max_length=160)
+    description = models.TextField(blank=True, max_length=1000)
+    primary_color = models.CharField(max_length=7, default="#123C69",
+        validators=[RegexValidator(r"^#[0-9a-fA-F]{6}$", "Couleur hexadécimale invalide.")])
+    active = models.BooleanField(default=True)
     def __str__(self):
         return self.name
+
+def domain_verification_token():
+    return secrets.token_hex(24)
+
+class MunicipalityDomain(models.Model):
+    municipality = models.ForeignKey(Municipality, on_delete=models.PROTECT, related_name="domains")
+    hostname = models.CharField(max_length=253, unique=True,
+        validators=[RegexValidator(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$",
+            "Saisissez un nom de domaine complet en minuscules.")])
+    verification_token = models.CharField(max_length=48, default=domain_verification_token, editable=False)
+    verified = models.BooleanField(default=False, editable=False)
+    active = models.BooleanField(default=False)
+    def __str__(self):
+        return self.hostname
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        super().clean()
+        if self.active and not self.verified:
+            raise ValidationError("Vérifiez la propriété du domaine avant son activation.")
 
 class StaffProfile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)

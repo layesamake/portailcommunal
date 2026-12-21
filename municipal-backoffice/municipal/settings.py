@@ -9,7 +9,8 @@ if not SECRET_KEY:
         raise RuntimeError("MUNICIPAL_SECRET_KEY is required")
     SECRET_KEY = "local-development-only-never-use-in-production-8d29f0d3"
 DEBUG = not PRODUCTION
-ALLOWED_HOSTS = os.environ.get("MUNICIPAL_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver").split(",")
+ALLOWED_HOSTS = ["*"] if PRODUCTION else ["localhost", "127.0.0.1", "testserver"]
+MUNICIPAL_ADMIN_HOST = os.environ.get("MUNICIPAL_ADMIN_HOST", "admin.communekafountine.sn")
 CSRF_TRUSTED_ORIGINS = [v for v in os.environ.get("MUNICIPAL_CSRF_ORIGINS", "").split(",") if v]
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",

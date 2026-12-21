@@ -7,12 +7,12 @@ from django_otp import DEVICE_ID_SESSION_KEY
 from django_otp.plugins.otp_totp.models import TOTPDevice
 from django_otp.oath import TOTP
 from django.core import signing
-from .models import Municipality, StaffProfile, Content, CitizenCase, AuditEvent
+from .models import Municipality, MunicipalityDomain, StaffProfile, Content, CitizenCase, AuditEvent
 
 class MunicipalSecurityTests(TestCase):
     def setUp(self):
         User = get_user_model()
-        self.a = Municipality.objects.create(slug="kafountine", name="Kafountine")
+        self.a, _ = Municipality.objects.get_or_create(slug="kafountine", defaults={"name": "Kafountine"})
         self.b = Municipality.objects.create(slug="autre", name="Autre")
         self.editor = User.objects.create_user("redacteur", password="LongPassword!234", is_staff=True)
         self.validator = User.objects.create_user("validateur", password="LongPassword!234", is_staff=True)
@@ -41,6 +41,27 @@ class MunicipalSecurityTests(TestCase):
         self.assertEqual(self.client.get("/admin/").status_code, 302)
         client = self.verified_client(self.validator, self.device)
         self.assertEqual(client.get("/admin/").status_code, 200)
+
+    def test_platform_requires_superuser_and_otp(self):
+        client = self.verified_client(self.validator, self.device)
+        self.assertEqual(client.get("/plateforme/").status_code, 302)
+        root = get_user_model().objects.create_superuser("principal", "principal@example.org", "LongPassword!234")
+        device = TOTPDevice.objects.create(user=root, confirmed=True)
+        self.assertEqual(self.verified_client(root, device).get("/plateforme/").status_code, 200)
+        self.client.force_login(root)
+        self.assertEqual(self.client.get("/plateforme/").status_code, 302)
+
+    @override_settings(ALLOWED_HOSTS=["*"])
+    def test_verified_domain_isolation(self):
+        MunicipalityDomain.objects.create(municipality=self.b, hostname="ville.example.org", verified=True, active=True)
+        self.content.state = "published"
+        self.content.published_at = timezone.now()
+        self.content.save()
+        rows = self.client.get("/api/publications/", HTTP_HOST="ville.example.org").json()["publications"]
+        self.assertEqual([row["slug"] for row in rows], ["secret"])
+        self.assertEqual(self.client.get("/plateforme/", HTTP_HOST="ville.example.org").status_code, 404)
+        self.assertEqual(self.client.get("/", HTTP_HOST="unknown.example.org").status_code, 404)
+        self.assertEqual(self.client.get("/", HTTP_HOST="ville.example.org").status_code, 200)
 
     def test_real_otp_login(self):
         token = str(TOTP(self.device.bin_key).token()).zfill(6)

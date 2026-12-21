@@ -2,6 +2,14 @@
 
 Service indépendant du CMS WordPress .com. Il fournit une administration Django, un espace citoyen et un flux public de publications. Les six sections sont disponibles. Les villages, quartiers et paiements sont exclus.
 
+## Super administration
+
+La console centrale se trouve sous `/plateforme/` sur le domaine d’administration. Elle exige un super administrateur avec TOTP. Elle gère les communes, leurs domaines et leurs paramètres visuels, ainsi que la consultation des agents et du journal.
+
+Sur un terminal privé du serveur, réserver un compte sans accès avec `python manage.py enroll_platform_admin LOGIN EMAIL --reserve`, puis l’activer avec la même commande et `--activate-reserved`. L’activation demande un mot de passe et affiche le secret TOTP à importer dans une application d’authentification. Garder ce secret hors des journaux.
+
+Pour ajouter un domaine public, créer son entrée, publier la preuve TXT affichée, lancer l’action de vérification puis activer le domaine. Le DNS A et la route HTTPS du proxy doivent être configurés par l’exploitant. Les domaines inconnus ou non vérifiés sont refusés par l’application. Les comptes agents sont créés par la commande `enroll_staff`.
+
 ## Développement local
 
 Depuis ce dossier, avec Python 3.13 ou supérieur

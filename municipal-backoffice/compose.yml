@@ -33,7 +33,7 @@ services:
       MUNICIPAL_PUBLIC_BASE_URL: https://communekafountine.sn
     volumes:
       - staticfiles:/app/staticfiles
-    networks: [backend]
+    networks: [backend, egress]
     depends_on:
       db:
         condition: service_healthy
@@ -60,6 +60,7 @@ services:
 networks:
   backend:
     internal: true
+  egress:
   edge:
     external: true
     name: ${EDGE_NETWORK:?Définir EDGE_NETWORK}

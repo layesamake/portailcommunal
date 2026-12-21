@@ -2,9 +2,12 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.urls import path
 from portal.admin import site
+from portal.platform_admin import platform_site
 from portal import views
 
 urlpatterns = [
+    path("plateforme/", platform_site.urls),
+    path("", views.municipal_home, name="municipal-home"),
     path("admin/", site.urls),
     path("api/publications/", views.publications),
     path("publications/", views.publication_list, name="publication-list"),

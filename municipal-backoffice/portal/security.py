@@ -7,7 +7,7 @@ from django.conf import settings
 from django.db import transaction
 from django.http import HttpResponse
 from django.utils import timezone
-from .models import RateBucket
+from .models import RateBucket, Municipality, MunicipalityDomain
 
 logger = logging.getLogger("municipal.security")
 
@@ -80,6 +80,17 @@ class PublicHostMiddleware:
         self.get_response = get_response
     def __call__(self, request):
         host = request.get_host().split(":")[0].lower()
-        if host == "communekafountine.sn" and not request.path.startswith(("/publications/", "/citoyen/", "/static/")):
+        admin_host = host == settings.MUNICIPAL_ADMIN_HOST
+        local = not settings.PRODUCTION and host in {"localhost", "127.0.0.1", "testserver"}
+        if admin_host or local:
+            request.municipality = Municipality.objects.filter(slug=settings.MUNICIPAL_SLUG, active=True).first()
+            return self.get_response(request)
+        domain = MunicipalityDomain.objects.select_related("municipality").filter(
+            hostname=host, verified=True, active=True, municipality__active=True).first()
+        if not domain:
+            return HttpResponse(status=404)
+        request.municipality = domain.municipality
+        public_path = request.path.startswith(("/publications/", "/citoyen/", "/static/", "/api/publications/"))
+        if not public_path and not (request.path == "/" and host != "communekafountine.sn"):
             return HttpResponse(status=404)
         return self.get_response(request)

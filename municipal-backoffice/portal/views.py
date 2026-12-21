@@ -8,6 +8,7 @@ from django.contrib.auth.decorators import login_required
 from django.core import signing
 from django.core.mail import send_mail
 from urllib.parse import urlencode
+from django.urls import reverse
 from .security import limited
 from django.http import JsonResponse, HttpResponseForbidden
 from django.db import IntegrityError
@@ -17,7 +18,7 @@ from .models import Municipality, Content, CitizenCase, AuditEvent, Section
 
 @require_GET
 def publications(request):
-    rows = Content.objects.filter(municipality__slug=settings.MUNICIPAL_SLUG, state=Content.State.PUBLISHED).order_by("-published_at")
+    rows = Content.objects.filter(municipality=request.municipality, state=Content.State.PUBLISHED).order_by("-published_at")
     data = list(rows.values("section", "slug", "title", "summary", "body", "published_at"))
     response = JsonResponse({"publications": data})
     response["Cache-Control"] = "public, max-age=60"
@@ -25,16 +26,22 @@ def publications(request):
 
 @require_GET
 def publication_list(request):
-    rows = Content.objects.filter(municipality__slug=settings.MUNICIPAL_SLUG,
+    rows = Content.objects.filter(municipality=request.municipality,
         state=Content.State.PUBLISHED).order_by("-published_at")
     sections = [{"label": label, "items": rows.filter(section=key)} for key, label in Section.choices]
     return render(request, "portal/publications.html", {"sections": sections})
 
 @require_GET
 def publication_detail(request, section, slug):
-    item = get_object_or_404(Content, municipality__slug=settings.MUNICIPAL_SLUG,
+    item = get_object_or_404(Content, municipality=request.municipality,
         section=section, slug=slug, state=Content.State.PUBLISHED)
     return render(request, "portal/publication.html", {"item": item})
+
+@require_GET
+def municipal_home(request):
+    if not request.municipality:
+        return HttpResponseForbidden()
+    return render(request, "portal/municipal_home.html", {"municipality": request.municipality, "sections": Section.choices})
 
 class CitizenLoginForm(AuthenticationForm):
     def confirm_login_allowed(self, user):
@@ -54,9 +61,9 @@ class CitizenRegistrationForm(forms.Form):
 class ResendForm(forms.Form):
     email = forms.EmailField()
 
-def send_activation(user):
+def send_activation(user, request):
     token = signing.dumps({"id": user.pk, "email": user.email}, salt="citizen-activation")
-    link = settings.PUBLIC_BASE_URL + "/citoyen/activation/?" + urlencode({"token": token})
+    link = request.build_absolute_uri(reverse("citizen-activate")) + "?" + urlencode({"token": token})
     return send_mail("Activation de votre compte municipal",
         "Confirmez votre adresse en ouvrant ce lien :\n" + link,
         settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=True)
@@ -90,7 +97,7 @@ def citizen_register(request):
         except IntegrityError:
             form.add_error("username", "Ce nom de compte est indisponible.")
             return render(request, "portal/form.html", {"form": form, "title": "Créer un compte citoyen"})
-        send_activation(user)
+        send_activation(user, request)
         return render(request, "portal/message.html", {"title": "Vérifiez votre messagerie", "message": "Un lien de confirmation vous a été envoyé si le service de messagerie est disponible."})
     return render(request, "portal/form.html", {"form": form, "title": "Créer un compte citoyen"})
 
@@ -103,7 +110,7 @@ def citizen_resend(request):
         email = form.cleaned_data["email"]
         if not limited("resend-email:" + email.casefold(), 3, 3600):
             for user in User.objects.filter(email__iexact=email, is_active=False, is_staff=False, is_superuser=False)[:3]:
-                send_activation(user)
+                send_activation(user, request)
         return render(request, "portal/message.html", {"title": "Demande reçue", "message": "Si un compte est en attente, un lien lui sera envoyé."})
     return render(request, "portal/form.html", {"form": form, "title": "Renvoyer le lien d’activation"})
 
@@ -135,7 +142,9 @@ def citizen_logout(request):
 def citizen_home(request):
     if request.user.is_staff or request.user.is_superuser:
         return HttpResponseForbidden()
-    municipality = get_object_or_404(Municipality, slug=settings.MUNICIPAL_SLUG)
+    municipality = request.municipality
+    if not municipality:
+        return HttpResponseForbidden()
     form = CaseForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         case = form.save(commit=False)
@@ -150,5 +159,5 @@ def citizen_home(request):
 @login_required
 @require_GET
 def case_detail(request, reference):
-    case = get_object_or_404(CitizenCase, reference=reference, citizen=request.user, municipality__slug=settings.MUNICIPAL_SLUG)
+    case = get_object_or_404(CitizenCase, reference=reference, citizen=request.user, municipality=request.municipality)
     return render(request, "portal/case.html", {"case": case})
