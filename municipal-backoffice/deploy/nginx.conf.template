@@ -23,6 +23,15 @@ server {
         alias /srv/static/;
         add_header X-Content-Type-Options nosniff always;
     }
+    location = /admin/medias/ajouter/ {
+        client_max_body_size 6m;
+        limit_req zone=per_ip burst=10 nodelay;
+        proxy_pass http://app:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 30s;
+    }
     location ~ ^/(admin/login|plateforme/login|citoyen/connexion|citoyen/inscription)/ {
         limit_req zone=login burst=5 nodelay;
         limit_req zone=per_ip burst=30 nodelay;

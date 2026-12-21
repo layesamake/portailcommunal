@@ -48,7 +48,9 @@ class RequestLimitsMiddleware:
             length = int(request.META.get("CONTENT_LENGTH") or 0)
         except ValueError:
             return HttpResponse(status=400)
-        if length < 0 or length > 65536:
+        upload = request.path == "/admin/medias/ajouter/" and request.method == "POST"
+        maximum = 6 * 1024 * 1024 if upload else 65536
+        if length < 0 or length > maximum:
             return HttpResponse(status=413)
         if request.method == "POST":
             address = client_address(request)

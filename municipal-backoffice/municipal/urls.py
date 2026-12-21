@@ -4,10 +4,14 @@ from django.urls import path
 from portal.admin import site
 from portal.platform_admin import platform_site
 from portal import views
+from portal import media
 
 urlpatterns = [
     path("plateforme/", platform_site.urls),
     path("", views.municipal_home, name="municipal-home"),
+    path("admin/medias/", media.media_library, name="media-library"),
+    path("admin/medias/ajouter/", media.media_upload, name="media-upload"),
+    path("publications/medias/<uuid:asset_id>/", media.media_file, name="media-file"),
     path("admin/", site.urls),
     path("api/publications/", views.publications),
     path("publications/", views.publication_list, name="publication-list"),

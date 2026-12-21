@@ -33,6 +33,7 @@ services:
       MUNICIPAL_PUBLIC_BASE_URL: https://communekafountine.sn
     volumes:
       - staticfiles:/app/staticfiles
+      - mediafiles:/app/media
     networks: [backend, egress]
     depends_on:
       db:
@@ -67,3 +68,4 @@ networks:
 volumes:
   database:
   staticfiles:
+  mediafiles:

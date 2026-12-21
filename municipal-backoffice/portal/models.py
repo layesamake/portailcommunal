@@ -110,6 +110,23 @@ class Content(models.Model):
         if self.kind == ContentKind.ARTICLE and not self.body:
             raise ValidationError({"body": "Le texte est requis pour un article."})
 
+
+class MediaAsset(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    municipality = models.ForeignKey(Municipality, verbose_name="Commune", on_delete=models.PROTECT)
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="Ajouté par", on_delete=models.PROTECT)
+    original_name = models.CharField("Nom du fichier", max_length=200)
+    size = models.PositiveIntegerField("Taille en octets")
+    created_at = models.DateTimeField("Date d’ajout", default=timezone.now, editable=False)
+
+    class Meta:
+        verbose_name = "image"
+        verbose_name_plural = "Images"
+        ordering = ("-created_at",)
+
+    def __str__(self):
+        return self.original_name
+
 class CitizenCase(models.Model):
     class Kind(models.TextChoices):
         REQUEST = "request", "Demande"

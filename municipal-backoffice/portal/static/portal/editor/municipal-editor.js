@@ -51,6 +51,91 @@
         quill.setSelection(selection.index + 1, 0, "silent");
     }
 
+    function imagePicker(quill, textarea) {
+        if (!location.pathname.startsWith("/admin/")) {
+            insertMedia(quill, "image");
+            return;
+        }
+        const range = quill.getSelection(true);
+        const municipality = textarea.form?.querySelector('[name="municipality"]')?.value || "";
+        const dialog = document.createElement("dialog");
+        dialog.className = "municipal-media-dialog";
+        dialog.innerHTML = '<div class="municipal-media-head"><h2>Insérer une image</h2><button type="button" class="municipal-media-close" aria-label="Fermer">×</button></div>' +
+            '<p>Ajoutez une image JPEG, PNG ou WebP (5 Mo maximum), choisissez une image existante ou indiquez son adresse HTTPS.</p>' +
+            '<div class="municipal-media-actions"><label>Ajouter depuis mon ordinateur <input type="file" accept="image/jpeg,image/png,image/webp"></label></div>' +
+            '<div class="municipal-media-remote"><input type="url" placeholder="https://exemple.sn/image.jpg" aria-label="Adresse de l’image"><button type="button">Insérer le lien</button></div>' +
+            '<div class="municipal-media-status" role="status" aria-live="polite"></div><h3>Médiathèque de la commune</h3><div class="municipal-media-grid"></div>';
+        document.body.append(dialog);
+        const status = dialog.querySelector(".municipal-media-status");
+        const grid = dialog.querySelector(".municipal-media-grid");
+        function close() { dialog.close(); dialog.remove(); }
+        dialog.querySelector(".municipal-media-close").addEventListener("click", close);
+        dialog.addEventListener("close", () => dialog.remove(), {once: true});
+        function choose(url, name) {
+            const description = window.prompt("Description de l’image pour les lecteurs d’écran", name.replace(/\.[^.]+$/, ""));
+            if (description === null) return;
+            quill.insertEmbed(range.index, "image", url, "user");
+            const picture = [...quill.root.querySelectorAll("img")].find(img => img.getAttribute("src") === url);
+            if (picture) picture.alt = description.trim().slice(0, 200);
+            quill.setSelection(range.index + 1, 0, "silent");
+            close();
+        }
+        function showImages(images) {
+            grid.replaceChildren();
+            if (!images.length) { grid.textContent = "Aucune image pour cette commune."; return; }
+            images.forEach(item => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "municipal-media-item";
+                const preview = document.createElement("img");
+                preview.src = item.url;
+                preview.alt = "";
+                preview.loading = "lazy";
+                const caption = document.createElement("span");
+                caption.textContent = item.name;
+                button.append(preview, caption);
+                button.addEventListener("click", () => choose(item.url, item.name));
+                grid.append(button);
+            });
+        }
+        async function load() {
+            status.textContent = "Chargement des images…";
+            try {
+                const params = municipality ? "?municipality=" + encodeURIComponent(municipality) : "";
+                const response = await fetch("/admin/medias/" + params, {credentials: "same-origin"});
+                if (!response.ok) throw new Error("Médiathèque indisponible pour cette commune.");
+                showImages((await response.json()).images);
+                status.textContent = "";
+            } catch (error) { status.textContent = error.message; }
+        }
+        dialog.querySelector('input[type="file"]').addEventListener("change", async event => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) { status.textContent = "L’image dépasse 5 Mo."; return; }
+            const data = new FormData();
+            data.append("image", file);
+            if (municipality) data.append("municipality", municipality);
+            const csrf = textarea.form?.querySelector('[name="csrfmiddlewaretoken"]')?.value;
+            if (!csrf) { status.textContent = "Rechargez la page avant d’ajouter une image."; return; }
+            status.textContent = "Envoi et vérification de l’image…";
+            try {
+                const response = await fetch("/admin/medias/ajouter/", {
+                    method: "POST", body: data, headers: {"X-CSRFToken": csrf}, credentials: "same-origin"
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || "L’ajout a échoué.");
+                choose(result.url, result.name);
+            } catch (error) { status.textContent = error.message; }
+        });
+        dialog.querySelector(".municipal-media-remote button").addEventListener("click", () => {
+            const value = httpsUrl(dialog.querySelector(".municipal-media-remote input").value)?.href;
+            if (!value) { status.textContent = "Saisissez une adresse HTTPS valide."; return; }
+            choose(value, "Image");
+        });
+        dialog.showModal();
+        load();
+    }
+
     function mount(textarea) {
         if (textarea.dataset.municipalEditor || textarea.closest(".empty-form")) return;
         textarea.dataset.municipalEditor = "1";
@@ -63,11 +148,11 @@
             theme: "snow",
             placeholder: "Saisissez le contenu…",
             formats: ["header", "bold", "italic", "underline", "strike", "list", "blockquote", "align", "link", "image", "video", "alt"],
-            modules: {uploader: {handler() { window.alert("Utilisez le bouton Image pour insérer une adresse HTTPS."); }}, toolbar: {
+            modules: {uploader: {handler() { imagePicker(this.quill, textarea); }}, toolbar: {
                 container: [[{header: [2, 3, 4, false]}], ["bold", "italic", "underline", "strike"],
                     [{list: "ordered"}, {list: "bullet"}, "blockquote"], [{align: []}], ["link", "image", "video"], ["clean"]],
                 handlers: {
-                    image() { insertMedia(this.quill, "image"); },
+                    image() { imagePicker(this.quill, textarea); },
                     video() { insertMedia(this.quill, "video"); }
                 }
             }}

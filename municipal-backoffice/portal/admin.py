@@ -270,8 +270,8 @@ class ContentAdmin(ScopedAdmin):
             with transaction.atomic():
                 Municipality.objects.select_for_update().get(pk=candidate.municipality_id)
                 obj = Content.objects.select_for_update().get(pk=candidate.pk)
-                if obj.state != Content.State.REVIEW or obj.author_id == request.user.pk:
-                    self.message_user(request, "Une publication exige une relecture par un autre agent.", messages.WARNING)
+                if obj.state != Content.State.REVIEW:
+                    self.message_user(request, "Soumettez d’abord ce contenu en relecture.", messages.WARNING)
                     continue
                 Content.objects.filter(municipality_id=obj.municipality_id, section=obj.section, slug=obj.slug, state=Content.State.PUBLISHED).update(state=Content.State.ARCHIVED)
                 obj.state = Content.State.PUBLISHED

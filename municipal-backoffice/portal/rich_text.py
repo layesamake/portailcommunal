@@ -15,6 +15,8 @@ def filter_attribute(tag, name, value):
     if name == "class":
         return " ".join(token for token in value.split() if token in FORMATTING_CLASSES) or None
     if name == "src":
+        if tag == "img" and re.fullmatch(r"/publications/medias/[0-9a-fA-F-]{36}/", value):
+            return value
         try:
             url = urlsplit(value)
         except ValueError:

@@ -10,7 +10,11 @@ from django.core import signing
 from django.core.management import call_command
 from django.core.exceptions import ValidationError
 from io import StringIO
-from .models import Municipality, MunicipalityDomain, StaffProfile, Content, CitizenCase, AuditEvent
+from io import BytesIO
+from tempfile import TemporaryDirectory
+from PIL import Image
+from django.core.files.uploadedfile import SimpleUploadedFile
+from .models import Municipality, MunicipalityDomain, StaffProfile, Content, CitizenCase, AuditEvent, MediaAsset
 from .record_models import ServiceDetails, ProcedureDetails
 from .rich_text import RichTextFormField, RICH_MARKER, display_rich
 
@@ -83,6 +87,53 @@ class MunicipalSecurityTests(TestCase):
         for unsafe in ("onerror", "example.org/evil", "<script", "javascript:"):
             self.assertNotIn(unsafe, output)
         self.assertIn("&lt;script&gt;", str(display_rich("<script>legacy</script>")))
+
+    @override_settings(ALLOWED_HOSTS=["*"])
+    def test_media_upload_is_scoped_and_only_published_images_are_public(self):
+        with TemporaryDirectory() as directory, override_settings(MEDIA_ROOT=directory):
+            editor_device = TOTPDevice.objects.create(user=self.editor, confirmed=True)
+            client = self.verified_client(self.editor, editor_device)
+            output = BytesIO()
+            Image.new("RGB", (32, 24), "red").save(output, format="PNG")
+            original = output.getvalue()
+            response = client.post("/admin/medias/ajouter/", {
+                "municipality": self.b.pk,
+                "image": SimpleUploadedFile("photo.png", original, content_type="image/png")})
+            self.assertEqual(response.status_code, 201)
+            url = response.json()["url"]
+            asset = MediaAsset.objects.get()
+            self.assertEqual(asset.municipality_id, self.a.pk)
+            preview = client.get(url)
+            self.assertEqual(preview.status_code, 200)
+            preview.close()
+            self.assertEqual(self.client.get(url).status_code, 404)
+            self.assertEqual(len(client.get("/admin/medias/").json()["images"]), 1)
+            self.assertEqual(client.post("/admin/medias/ajouter/", {
+                "image": SimpleUploadedFile("bad.svg", b"<svg></svg>", content_type="image/svg+xml")}).status_code, 400)
+            self.content.body = RICH_MARKER + f'<p><img src="{url}" alt="Photo"></p>'
+            self.content.state = Content.State.PUBLISHED
+            self.content.save()
+            public = self.client.get(url)
+            self.assertEqual(public.status_code, 200)
+            public.close()
+            self.assertIn(url, str(display_rich(self.content.body)))
+            self.assertEqual(self.client.get(url, HTTP_HOST="ville.example.org").status_code, 404)
+
+    def test_media_requires_otp_and_csrf(self):
+        with TemporaryDirectory() as directory, override_settings(MEDIA_ROOT=directory):
+            output = BytesIO()
+            Image.new("RGB", (8, 8), "blue").save(output, format="PNG")
+            file = SimpleUploadedFile("photo.png", output.getvalue(), content_type="image/png")
+            self.client.force_login(self.editor)
+            self.assertEqual(self.client.post("/admin/medias/ajouter/", {"image": file}).status_code, 403)
+            device = TOTPDevice.objects.create(user=self.editor, confirmed=True)
+            strict = Client(enforce_csrf_checks=True)
+            strict.force_login(self.editor)
+            session = strict.session
+            session[DEVICE_ID_SESSION_KEY] = device.persistent_id
+            session.save()
+            self.assertEqual(strict.post("/admin/medias/ajouter/", {
+                "image": SimpleUploadedFile("photo.png", output.getvalue(), content_type="image/png")}).status_code, 403)
 
     def test_reference_import_preserves_relations_and_is_idempotent(self):
         root = get_user_model().objects.create_superuser("principal", "principal@example.org", "LongPassword!234")
@@ -191,13 +242,14 @@ class MunicipalSecurityTests(TestCase):
         self.other.refresh_from_db()
         self.assertEqual(self.other.title, "Secret")
 
-    def test_no_self_approval(self):
+    def test_author_can_publish_with_publication_permission(self):
         self.content.author = self.validator
         self.content.save()
         client = self.verified_client(self.validator, self.device)
         client.post("/admin/portal/content/", {"action": "publish", "_selected_action": [self.content.pk]})
         self.content.refresh_from_db()
-        self.assertEqual(self.content.state, "review")
+        self.assertEqual(self.content.state, "published")
+        self.assertEqual(self.content.approved_by_id, self.validator.pk)
 
     def test_case_ownership_and_csrf(self):
         User = get_user_model()
