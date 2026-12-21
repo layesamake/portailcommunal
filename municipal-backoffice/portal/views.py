@@ -15,11 +15,14 @@ from django.db import IntegrityError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from .models import Municipality, Content, CitizenCase, AuditEvent, Section
+from .record_models import public_details
 
 @require_GET
 def publications(request):
     rows = Content.objects.filter(municipality=request.municipality, state=Content.State.PUBLISHED).order_by("-published_at")
-    data = list(rows.values("section", "slug", "title", "summary", "body", "published_at"))
+    data = [{"section": item.section, "kind": item.kind, "slug": item.slug, "title": item.title,
+             "summary": item.summary, "body": item.body, "published_at": item.published_at,
+             "details": public_details(item)} for item in rows]
     response = JsonResponse({"publications": data})
     response["Cache-Control"] = "public, max-age=60"
     return response
@@ -35,7 +38,7 @@ def publication_list(request):
 def publication_detail(request, section, slug):
     item = get_object_or_404(Content, municipality=request.municipality,
         section=section, slug=slug, state=Content.State.PUBLISHED)
-    return render(request, "portal/publication.html", {"item": item})
+    return render(request, "portal/publication.html", {"item": item, "details": public_details(item)})
 
 @require_GET
 def municipal_home(request):

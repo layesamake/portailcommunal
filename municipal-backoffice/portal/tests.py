@@ -7,7 +7,11 @@ from django_otp import DEVICE_ID_SESSION_KEY
 from django_otp.plugins.otp_totp.models import TOTPDevice
 from django_otp.oath import TOTP
 from django.core import signing
+from django.core.management import call_command
+from django.core.exceptions import ValidationError
+from io import StringIO
 from .models import Municipality, MunicipalityDomain, StaffProfile, Content, CitizenCase, AuditEvent
+from .record_models import ServiceDetails, ProcedureDetails
 
 class MunicipalSecurityTests(TestCase):
     def setUp(self):
@@ -52,6 +56,47 @@ class MunicipalSecurityTests(TestCase):
         response = client.get("/admin/portal/content/?section__exact=services")
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Mairie</a>", html=False)
+
+    def test_reference_import_preserves_relations_and_is_idempotent(self):
+        root = get_user_model().objects.create_superuser("principal", "principal@example.org", "LongPassword!234")
+        call_command("import_kafountine_reference", root.username, stdout=StringIO())
+        self.assertFalse(Content.objects.filter(source_key__startswith="ck_").exists())
+        call_command("import_kafountine_reference", root.username, "--apply", stdout=StringIO())
+        self.assertEqual(ServiceDetails.objects.count(), 24)
+        self.assertEqual(ProcedureDetails.objects.count(), 10)
+        self.assertEqual(ProcedureDetails.objects.filter(service__isnull=False).count(), 10)
+        self.assertFalse(Content.objects.filter(source_key__startswith="ck_", state="published").exists())
+        count = Content.objects.count()
+        call_command("import_kafountine_reference", root.username, "--apply", stdout=StringIO())
+        self.assertEqual(Content.objects.count(), count)
+        item = Content.objects.get(source_key="ck_demarche:764") if Content.objects.filter(source_key="ck_demarche:764").exists() else Content.objects.filter(kind="procedure").first()
+        device = TOTPDevice.objects.create(user=root, confirmed=True)
+        response = self.verified_client(root, device).get(f"/admin/portal/content/{item.pk}/change/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Pièces à fournir")
+
+    def test_procedure_rejects_cross_municipality_service(self):
+        service_content = Content.objects.create(municipality=self.b, section="services", kind="service",
+            slug="service", title="Service", author=self.editor)
+        service = ServiceDetails.objects.create(content=service_content)
+        procedure = Content.objects.create(municipality=self.a, section="services", kind="procedure",
+            slug="procedure", title="Démarche", author=self.editor)
+        with self.assertRaises(ValidationError):
+            ProcedureDetails(content=procedure, service=service).full_clean()
+
+    def test_public_details_do_not_reveal_unpublished_service(self):
+        service_content = Content.objects.create(municipality=self.a, section="services", kind="service",
+            slug="etat-civil", title="État civil", author=self.editor)
+        service = ServiceDetails.objects.create(content=service_content)
+        procedure = Content.objects.create(municipality=self.a, section="services", kind="procedure",
+            slug="acte", title="Acte", author=self.editor, state="published")
+        ProcedureDetails.objects.create(content=procedure, service=service, cost_type="fixe", cost_amount=300)
+        details = self.client.get("/api/publications/").json()["publications"][0]["details"]
+        self.assertNotIn("Service responsable", [row["label"] for row in details])
+        service_content.state = "published"
+        service_content.save()
+        response = self.client.get("/publications/services/acte/")
+        self.assertContains(response, "État civil")
 
     def test_platform_requires_superuser_and_otp(self):
         client = self.verified_client(self.validator, self.device)

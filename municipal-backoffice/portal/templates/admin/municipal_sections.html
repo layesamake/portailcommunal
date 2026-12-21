@@ -6,6 +6,17 @@
       {% if section.list_url %}<a href="{{ section.list_url }}">Voir les contenus</a>{% endif %}
       {% if section.add_url %}<a href="{{ section.add_url }}">Ajouter un contenu</a>{% endif %}
     </div>
+    {% if section.types %}
+    <details class="municipal-types">
+      <summary>Fiches métier</summary>
+      {% for type in section.types %}
+      <div>
+        {% if type.list_url %}<a href="{{ type.list_url }}">{{ type.label }}</a>{% else %}{{ type.label }}{% endif %}
+        {% if type.add_url %}<a href="{{ type.add_url }}" aria-label="Ajouter : {{ type.label }}">+ Ajouter</a>{% endif %}
+      </div>
+      {% endfor %}
+    </details>
+    {% endif %}
   </article>
   {% endfor %}
 </div>

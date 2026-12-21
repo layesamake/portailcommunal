@@ -8,3 +8,6 @@
 .municipal-navigation { align-items: center; margin-bottom: 20px; padding: 12px; background: var(--darkened-bg); }
 .municipal-operations { margin-top: 32px; }
 .municipal-operation { margin-bottom: 8px; padding: 12px 18px; }
+.municipal-types { margin-top: 16px; }
+.municipal-types summary { cursor: pointer; font-weight: 600; }
+.municipal-types div { display: flex; justify-content: space-between; gap: 8px; padding-top: 8px; }

@@ -1,0 +1,2183 @@
+[
+  {
+    "key": "ck_service:757",
+    "kind": "service",
+    "section": "services",
+    "slug": "division-services-techniques",
+    "title": "Division des services techniques",
+    "body": "",
+    "summary": "",
+    "source": "https://cms.communekafountine.com/services-municipaux/division-services-techniques/",
+    "details": {
+      "utilite": "Cette division assure la planification des projets communaux, la gestion du patrimoine et du foncier, l’aménagement du territoire ainsi que l’entretien des infrastructures et des équipements municipaux. Elle accompagne les usagers dans leurs demandes relatives aux parcelles, à l’occupation du domaine communal et à l’amélioration du cadre de vie.",
+      "documents": [
+        "Délibération portant affectation d’une parcelle",
+        "Délibération portant désaffectation d’une parcelle",
+        "Délibération portant réaffectation d’une parcelle",
+        "Attestation administrative relative à une parcelle",
+        "Autorisation d’occupation temporaire du domaine public ou communal",
+        "Document relatif aux études de projets communaux",
+        "Document de planification communale"
+      ]
+    }
+  },
+  {
+    "key": "ck_service:755",
+    "kind": "service",
+    "section": "services",
+    "slug": "division-administration-finances",
+    "title": "Division de l’Administration et des Finances",
+    "body": "",
+    "summary": "",
+    "source": "https://cms.communekafountine.com/services-municipaux/division-administration-finances/",
+    "details": {
+      "utilite": "Cette division assure la gestion administrative, budgétaire et financière de la Commune de Kafountine, notamment le recouvrement des recettes et le suivi des dépenses. Elle accompagne les usagers dans le règlement des taxes et redevances municipales ainsi que dans certaines demandes d’autorisation administrative.",
+      "documents": [
+        "Quittance de paiement des taxes municipales",
+        "Quittance de paiement des redevances municipales",
+        "Autorisation de manifestation sonore",
+        "Autorisation de circulation des motos-taxis Jakarta dans le périmètre communal"
+      ]
+    }
+  },
+  {
+    "key": "ck_service:753",
+    "kind": "service",
+    "section": "services",
+    "slug": "services-rattaches-au-secretariat-municipal",
+    "title": "Services rattachés au secrétariat municipal",
+    "body": "",
+    "summary": "",
+    "source": "https://cms.communekafountine.com/services-municipaux/services-rattaches-au-secretariat-municipal/",
+    "details": {
+      "utilite": "Ce service assure la coordination de l’administration municipale, l’accueil et l’orientation des usagers vers les services compétents. Il assure également la gestion du courrier administratif et le suivi des décisions du Maire et du Conseil municipal.",
+      "documents": [
+        "Délibération du Conseil municipal",
+        "Décision du Maire",
+        "Arrêté municipal",
+        "Courrier administratif de la Mairie"
+      ]
+    }
+  },
+  {
+    "key": "ck_service:172",
+    "kind": "service",
+    "section": "services",
+    "slug": "veilleurs-de-nuit",
+    "title": "Veilleurs de nuit",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/veilleurs-de-nuit/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:207",
+    "kind": "service",
+    "section": "services",
+    "slug": "agents-etat-civil",
+    "title": "Agents état civil",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/agents-etat-civil/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:205",
+    "kind": "service",
+    "section": "services",
+    "slug": "bureau-etat-civil",
+    "title": "Bureau état civil",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/bureau-etat-civil/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:203",
+    "kind": "service",
+    "section": "services",
+    "slug": "division-etat-civil",
+    "title": "Division état civil",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/division-etat-civil/",
+    "details": {
+      "utilite": "Cette division assure l’enregistrement, l’établissement, la conservation et la délivrance des actes d’état civil relatifs notamment aux naissances, aux mariages et aux décès. Elle permet également aux usagers de solliciter les certificats et autres documents administratifs relevant de ses attributions.",
+      "documents": [
+        "Volet n° 1 du registre de naissance",
+        "Bulletin de naissance",
+        "Extrait d’acte de naissance",
+        "Copie littérale d’acte de naissance",
+        "Certificat de non-inscription de naissance",
+        "Volet n° 1 du registre de mariage",
+        "Extrait d’acte de mariage",
+        "Copie littérale d’acte de mariage",
+        "Certificat de non-inscription de mariage",
+        "Livret de famille",
+        "Certificat de célibat",
+        "Certificat de non-remariage",
+        "Publication des bans de mariage",
+        "Volet n° 1 du registre de décès",
+        "Extrait d’acte de décès",
+        "Copie littérale d’acte de décès",
+        "Certificat de non-inscription de décès",
+        "Certificat d’inhumation",
+        "Certificat de résidence",
+        "Certificat administratif",
+        "Certificat de vie individuelle",
+        "Certificat de vie collective",
+        "Certificat de conformité",
+        "Certificat de non-conformité",
+        "Document portant légalisation de signature"
+      ]
+    }
+  },
+  {
+    "key": "ck_service:199",
+    "kind": "service",
+    "section": "services",
+    "slug": "techniciens-de-surface",
+    "title": "Techniciens de surface",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/techniciens-de-surface/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:197",
+    "kind": "service",
+    "section": "services",
+    "slug": "agents-nettoiement",
+    "title": "Agents nettoiement",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/agents-nettoiement/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:194",
+    "kind": "service",
+    "section": "services",
+    "slug": "bureau-patrimoine-domaines-amenagement-urbain-et-cadre-de-vie",
+    "title": "Bureau patrimoine, domaines, aménagement urbain et cadre de vie",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/bureau-patrimoine-domaines-amenagement-urbain-et-cadre-de-vie/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:192",
+    "kind": "service",
+    "section": "services",
+    "slug": "bureau-voirie-reseaux-entretien-et-maintenance",
+    "title": "Bureau voirie, réseaux, entretien et maintenance",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/bureau-voirie-reseaux-entretien-et-maintenance/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:190",
+    "kind": "service",
+    "section": "services",
+    "slug": "bureau-planification-etudes-et-controle",
+    "title": "Bureau planification, études et contrôle",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/bureau-planification-etudes-et-controle/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:188",
+    "kind": "service",
+    "section": "services",
+    "slug": "division-des-services-techniques",
+    "title": "Division des services techniques",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/division-des-services-techniques/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:182",
+    "kind": "service",
+    "section": "services",
+    "slug": "agents-recouvrements",
+    "title": "Agents recouvrements",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/agents-recouvrements/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:180",
+    "kind": "service",
+    "section": "services",
+    "slug": "bureau-finances-budget-et-comptabilite-des-matieres",
+    "title": "Bureau finances, budget et comptabilité des matières",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/bureau-finances-budget-et-comptabilite-des-matieres/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:178",
+    "kind": "service",
+    "section": "services",
+    "slug": "division-administration-generale-et-des-finances",
+    "title": "Division administration générale et des finances",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/division-administration-generale-et-des-finances/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:175",
+    "kind": "service",
+    "section": "services",
+    "slug": "radio-communautaire",
+    "title": "Radio communautaire",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/radio-communautaire/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:169",
+    "kind": "service",
+    "section": "services",
+    "slug": "bibliothecaires",
+    "title": "Bibliothécaires",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/bibliothecaires/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:164",
+    "kind": "service",
+    "section": "services",
+    "slug": "asp",
+    "title": "ASP",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/asp/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:163",
+    "kind": "service",
+    "section": "services",
+    "slug": "bureau-courrier",
+    "title": "Bureau courrier",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/bureau-courrier/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:161",
+    "kind": "service",
+    "section": "services",
+    "slug": "courrier-et-archives",
+    "title": "Courrier et archives",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/courrier-et-archives/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:159",
+    "kind": "service",
+    "section": "services",
+    "slug": "secretariat-et-services-rattaches",
+    "title": "Secrétariat et services rattachés",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/secretariat-et-services-rattaches/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:152",
+    "kind": "service",
+    "section": "services",
+    "slug": "cabinet-du-maire",
+    "title": "Cabinet du maire",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/cabinet-du-maire/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_service:151",
+    "kind": "service",
+    "section": "services",
+    "slug": "mairie",
+    "title": "Mairie",
+    "body": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "summary": "Unité de l’administration communale selon la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/services-municipaux/mairie/",
+    "details": {
+      "utilite": "",
+      "documents": []
+    }
+  },
+  {
+    "key": "ck_demarche:783",
+    "kind": "procedure",
+    "section": "services",
+    "slug": "livret-de-famille",
+    "title": "Livret de famille",
+    "body": "",
+    "summary": "Solliciter la délivrance ou le retrait d’un livret de famille auprès de l’état civil.",
+    "source": "https://cms.communekafountine.com/demarches/livret-de-famille/",
+    "details": {
+      "prestation": {
+        "id": 65,
+        "name": "Livret de famille",
+        "slug": "livret-de-famille"
+      },
+      "service": {
+        "id": 203,
+        "title": "Division état civil",
+        "slug": "division-etat-civil"
+      },
+      "beneficiaires_conditions": "Les époux.",
+      "pieces_statut": {
+        "value": "necessaires",
+        "label": "Pièces nécessaires"
+      },
+      "pieces": [
+        "Volet n° 1 du registre de mariage",
+        "Extrait d’acte de mariage"
+      ],
+      "mode_depot": {
+        "value": "physique",
+        "label": "À déposer seulement physiquement"
+      },
+      "modalites_depot": "",
+      "cout_type": {
+        "value": "fixe",
+        "label": "Montant fixe"
+      },
+      "cout_montant": 1000,
+      "cout_bareme": "",
+      "delai_type": {
+        "value": "connu",
+        "label": "Délai connu"
+      },
+      "delai_valeur": "1 à 2 jours ouvrables.",
+      "delai_precision": "",
+      "remise": [
+        {
+          "value": "guichet",
+          "label": "Retrait au guichet de la mairie"
+        },
+        {
+          "value": "representant",
+          "label": "Remise à un représentant dûment autorisé"
+        }
+      ]
+    }
+  },
+  {
+    "key": "ck_demarche:780",
+    "kind": "procedure",
+    "section": "services",
+    "slug": "extrait-dacte-de-mariage",
+    "title": "Extrait d’acte de mariage",
+    "body": "",
+    "summary": "Demander un extrait de l’acte de mariage auprès du service municipal de l’état civil.",
+    "source": "https://cms.communekafountine.com/demarches/extrait-dacte-de-mariage/",
+    "details": {
+      "prestation": {
+        "id": 64,
+        "name": "Extrait d'acte de mariage",
+        "slug": "extrait-dacte-de-mariage"
+      },
+      "service": {
+        "id": 203,
+        "title": "Division état civil",
+        "slug": "division-etat-civil"
+      },
+      "beneficiaires_conditions": "Les époux.",
+      "pieces_statut": {
+        "value": "necessaires",
+        "label": "Pièces nécessaires"
+      },
+      "pieces": [
+        "Livret de famille",
+        "Prénoms et noms des époux"
+      ],
+      "mode_depot": {
+        "value": "physique",
+        "label": "À déposer seulement physiquement"
+      },
+      "modalites_depot": "",
+      "cout_type": {
+        "value": "fixe",
+        "label": "Montant fixe"
+      },
+      "cout_montant": 500,
+      "cout_bareme": "",
+      "delai_type": {
+        "value": "connu",
+        "label": "Délai connu"
+      },
+      "delai_valeur": "1 à 2 jours ouvrables.",
+      "delai_precision": "",
+      "remise": [
+        {
+          "value": "guichet",
+          "label": "Retrait au guichet de la mairie"
+        },
+        {
+          "value": "representant",
+          "label": "Remise à un représentant dûment autorisé"
+        }
+      ]
+    }
+  },
+  {
+    "key": "ck_demarche:778",
+    "kind": "procedure",
+    "section": "services",
+    "slug": "copie-litterale-dacte-de-mariage",
+    "title": "Copie littérale d’acte de mariage",
+    "body": "",
+    "summary": "Obtenir une copie intégrale d’un acte de mariage enregistré dans les registres de l’état civil.",
+    "source": "https://cms.communekafountine.com/demarches/copie-litterale-dacte-de-mariage/",
+    "details": {
+      "prestation": {
+        "id": 63,
+        "name": "Copie littérale d'acte de mariage",
+        "slug": "copie-litterale-dacte-de-mariage"
+      },
+      "service": {
+        "id": 203,
+        "title": "Division état civil",
+        "slug": "division-etat-civil"
+      },
+      "beneficiaires_conditions": "La personne concernée ou ses parents, sous réserve des conditions de délivrance applicables.",
+      "pieces_statut": {
+        "value": "necessaires",
+        "label": "Pièces nécessaires"
+      },
+      "pieces": [
+        "Extrait d’acte de naissance ou références de l’acte de naissance"
+      ],
+      "mode_depot": {
+        "value": "physique",
+        "label": "À déposer seulement physiquement"
+      },
+      "modalites_depot": "",
+      "cout_type": {
+        "value": "fixe",
+        "label": "Montant fixe"
+      },
+      "cout_montant": 500,
+      "cout_bareme": "",
+      "delai_type": {
+        "value": "connu",
+        "label": "Délai connu"
+      },
+      "delai_valeur": "1 à 2 jours ouvrables.",
+      "delai_precision": "",
+      "remise": [
+        {
+          "value": "guichet",
+          "label": "Retrait au guichet de la mairie"
+        },
+        {
+          "value": "representant",
+          "label": "Remise à un représentant dûment autorisé"
+        }
+      ]
+    }
+  },
+  {
+    "key": "ck_demarche:776",
+    "kind": "procedure",
+    "section": "services",
+    "slug": "celebration-dun-mariage-civil",
+    "title": "Célébration d’un mariage civil",
+    "body": "",
+    "summary": "Déposer une demande auprès de l’état civil en vue de la célébration d’un mariage civil.",
+    "source": "https://cms.communekafountine.com/demarches/celebration-dun-mariage-civil/",
+    "details": {
+      "prestation": {
+        "id": 60,
+        "name": "Célébration d'un mariage civil",
+        "slug": "celebration-dun-mariage-civil"
+      },
+      "service": {
+        "id": 203,
+        "title": "Division état civil",
+        "slug": "division-etat-civil"
+      },
+      "beneficiaires_conditions": "Le couple souhaitant faire célébrer son mariage civil.",
+      "pieces_statut": {
+        "value": "necessaires",
+        "label": "Pièces nécessaires"
+      },
+      "pieces": [
+        "Extraits d’actes de naissance des futurs époux",
+        "Certificats de célibat des futurs époux",
+        "Photocopies des cartes nationales d’identité des témoins",
+        "Publication des bans"
+      ],
+      "mode_depot": {
+        "value": "physique",
+        "label": "À déposer seulement physiquement"
+      },
+      "modalites_depot": "",
+      "cout_type": {
+        "value": "fixe",
+        "label": "Montant fixe"
+      },
+      "cout_montant": 500,
+      "cout_bareme": "",
+      "delai_type": {
+        "value": "connu",
+        "label": "Délai connu"
+      },
+      "delai_valeur": "1 à 15 jours ouvrables.",
+      "delai_precision": "",
+      "remise": [
+        {
+          "value": "guichet",
+          "label": "Retrait au guichet de la mairie"
+        }
+      ]
+    }
+  },
+  {
+    "key": "ck_demarche:774",
+    "kind": "procedure",
+    "section": "services",
+    "slug": "certificat-de-non-inscription-de-naissance",
+    "title": "Certificat de non-inscription de naissance",
+    "body": "",
+    "summary": "Solliciter un certificat attestant l’absence d’inscription d’une naissance dans les registres de l’état civil, après vérification par le service compétent.",
+    "source": "https://cms.communekafountine.com/demarches/certificat-de-non-inscription-de-naissance/",
+    "details": {
+      "prestation": {
+        "id": 59,
+        "name": "Certificat de non-inscription de naissance",
+        "slug": "certificat-de-non-inscription-de-naissance"
+      },
+      "service": {
+        "id": 203,
+        "title": "Division état civil",
+        "slug": "division-etat-civil"
+      },
+      "beneficiaires_conditions": "La personne concernée ou ses parents.",
+      "pieces_statut": {
+        "value": "necessaires",
+        "label": "Pièces nécessaires"
+      },
+      "pieces": [
+        "Certificat administratif",
+        "Extraits d’actes de naissance des parents",
+        "Copies littérales des actes de naissance des parents"
+      ],
+      "mode_depot": {
+        "value": "physique",
+        "label": "À déposer seulement physiquement"
+      },
+      "modalites_depot": "",
+      "cout_type": {
+        "value": "fixe",
+        "label": "Montant fixe"
+      },
+      "cout_montant": 500,
+      "cout_bareme": "",
+      "delai_type": {
+        "value": "connu",
+        "label": "Délai connu"
+      },
+      "delai_valeur": "1 à 2 jours ouvrables.",
+      "delai_precision": "",
+      "remise": [
+        {
+          "value": "guichet",
+          "label": "Retrait au guichet de la mairie"
+        },
+        {
+          "value": "representant",
+          "label": "Remise à un représentant dûment autorisé"
+        }
+      ]
+    }
+  },
+  {
+    "key": "ck_demarche:771",
+    "kind": "procedure",
+    "section": "services",
+    "slug": "bulletin-de-naissance",
+    "title": "Bulletin de naissance",
+    "body": "",
+    "summary": "Solliciter la délivrance d’un bulletin de naissance auprès du service compétent.",
+    "source": "https://cms.communekafountine.com/demarches/bulletin-de-naissance/",
+    "details": {
+      "prestation": {
+        "id": 58,
+        "name": "Bulletin de naissance",
+        "slug": "bulletin-de-naissance"
+      },
+      "service": {
+        "id": 203,
+        "title": "Division état civil",
+        "slug": "division-etat-civil"
+      },
+      "beneficiaires_conditions": "Les parents de l’enfant, <br />\nle délégué de quartier<br />\nle chef de village<br />\nl’infirmier <br />\nou la sage-femme.",
+      "pieces_statut": {
+        "value": "necessaires",
+        "label": "Pièces nécessaires"
+      },
+      "pieces": [
+        "Carte nationale d’identité du déclarant"
+      ],
+      "mode_depot": {
+        "value": "physique",
+        "label": "À déposer seulement physiquement"
+      },
+      "modalites_depot": "",
+      "cout_type": {
+        "value": "gratuit",
+        "label": "Gratuit"
+      },
+      "cout_montant": null,
+      "cout_bareme": "",
+      "delai_type": {
+        "value": "connu",
+        "label": "Délai connu"
+      },
+      "delai_valeur": "1 à 2 jours ouvrables.",
+      "delai_precision": "",
+      "remise": [
+        {
+          "value": "guichet",
+          "label": "Retrait au guichet de la mairie"
+        },
+        {
+          "value": "representant",
+          "label": "Remise à un représentant dûment autorisé"
+        }
+      ]
+    }
+  },
+  {
+    "key": "ck_demarche:764",
+    "kind": "procedure",
+    "section": "services",
+    "slug": "extrait-dacte-de-naissance",
+    "title": "Extrait d’acte de naissance",
+    "body": "",
+    "summary": "Demander un extrait d’acte de naissance auprès du service municipal de l’état civil.",
+    "source": "https://cms.communekafountine.com/demarches/extrait-dacte-de-naissance/",
+    "details": {
+      "prestation": {
+        "id": 55,
+        "name": "Extrait d'acte de naissance",
+        "slug": "extrait-dacte-de-naissance"
+      },
+      "service": {
+        "id": 203,
+        "title": "Division état civil",
+        "slug": "division-etat-civil"
+      },
+      "beneficiaires_conditions": "La personne concernée, ses parents ou toute personne disposant des références nécessaires à l’identification de son acte, sous réserve des conditions de délivrance applicables.",
+      "pieces_statut": {
+        "value": "necessaires",
+        "label": "Pièces nécessaires"
+      },
+      "pieces": [
+        "Bulletin de naissance",
+        "Extrait d’acte de naissance",
+        "Carte nationale d’identité ou références de l’acte de naissance de la personne concernée"
+      ],
+      "mode_depot": {
+        "value": "physique",
+        "label": "À déposer seulement physiquement"
+      },
+      "modalites_depot": "",
+      "cout_type": {
+        "value": "fixe",
+        "label": "Montant fixe"
+      },
+      "cout_montant": 300,
+      "cout_bareme": "",
+      "delai_type": {
+        "value": "connu",
+        "label": "Délai connu"
+      },
+      "delai_valeur": "1 à 2 jours ouvrables.",
+      "delai_precision": "",
+      "remise": [
+        {
+          "value": "guichet",
+          "label": "Retrait au guichet de la mairie"
+        },
+        {
+          "value": "representant",
+          "label": "Remise à un représentant dûment autorisé"
+        }
+      ]
+    }
+  },
+  {
+    "key": "ck_demarche:637",
+    "kind": "procedure",
+    "section": "services",
+    "slug": "permis-dhunimation",
+    "title": "Permis d’hunimation",
+    "body": "",
+    "summary": "",
+    "source": "https://cms.communekafountine.com/demarches/permis-dhunimation/",
+    "details": {
+      "prestation": {
+        "id": 41,
+        "name": "Permis d'hunimation",
+        "slug": "permis-dhunimation"
+      },
+      "service": {
+        "id": 203,
+        "title": "Division état civil",
+        "slug": "division-etat-civil"
+      },
+      "beneficiaires_conditions": "Parent  du defunt",
+      "pieces_statut": {
+        "value": "aucune",
+        "label": "Aucune pièce n’est nécessaire"
+      },
+      "pieces": [],
+      "mode_depot": {
+        "value": "physique",
+        "label": "À déposer seulement physiquement"
+      },
+      "modalites_depot": "",
+      "cout_type": {
+        "value": "fixe",
+        "label": "Montant fixe"
+      },
+      "cout_montant": 500,
+      "cout_bareme": "",
+      "delai_type": {
+        "value": "immediat",
+        "label": "Délivrance immédiate"
+      },
+      "delai_valeur": "",
+      "delai_precision": "",
+      "remise": [
+        {
+          "value": "guichet",
+          "label": "Retrait au guichet de la mairie"
+        }
+      ]
+    }
+  },
+  {
+    "key": "ck_demarche:615",
+    "kind": "procedure",
+    "section": "services",
+    "slug": "delivrance-dune-copie-litterale-dacte-de-naissance",
+    "title": "Copie littérale d’acte de naissance",
+    "body": "",
+    "summary": "Obtenir une copie intégrale des informations contenues dans un acte de naissance enregistré à l’état civil.",
+    "source": "https://cms.communekafountine.com/demarches/delivrance-dune-copie-litterale-dacte-de-naissance/",
+    "details": {
+      "prestation": {
+        "id": 40,
+        "name": "Délivrance d'une copie littérale d'acte de naissance",
+        "slug": "delivrance-dune-copie-litterale-dacte-de-naissance"
+      },
+      "service": {
+        "id": 203,
+        "title": "Division état civil",
+        "slug": "division-etat-civil"
+      },
+      "beneficiaires_conditions": "• Les parents de l’enfant.<br />\n• L’intéressé lui-même.",
+      "pieces_statut": {
+        "value": "necessaires",
+        "label": "Pièces nécessaires"
+      },
+      "pieces": [
+        "Extrait de naissance de l’intéressé.",
+        "Ou carte nationale d’identité (CNI) de l’intéressé.",
+        "Ou références de l’extrait de naissance de l’intéressé."
+      ],
+      "mode_depot": {
+        "value": "physique",
+        "label": "À déposer seulement physiquement"
+      },
+      "modalites_depot": "",
+      "cout_type": {
+        "value": "fixe",
+        "label": "Montant fixe"
+      },
+      "cout_montant": 500,
+      "cout_bareme": "",
+      "delai_type": {
+        "value": "variable",
+        "label": "Délai variable"
+      },
+      "delai_valeur": "",
+      "delai_precision": "1 à 2 jours",
+      "remise": [
+        {
+          "value": "guichet",
+          "label": "Retrait au guichet de la mairie"
+        },
+        {
+          "value": "representant",
+          "label": "Remise à un représentant dûment autorisé"
+        }
+      ]
+    }
+  },
+  {
+    "key": "ck_demarche:613",
+    "kind": "procedure",
+    "section": "services",
+    "slug": "declaration-et-enregistrement-dune-naissance",
+    "title": "Déclaration et enregistrement d’une naissance",
+    "body": "",
+    "summary": "Déclarer une naissance auprès de la mairie pour permettre son enregistrement dans les registres de l’état civil.",
+    "source": "https://cms.communekafountine.com/demarches/declaration-et-enregistrement-dune-naissance/",
+    "details": {
+      "prestation": {
+        "id": 39,
+        "name": "Déclaration et enregistrement d'une naissance",
+        "slug": "declaration-et-enregistrement-dune-naissance"
+      },
+      "service": {
+        "id": 203,
+        "title": "Division état civil",
+        "slug": "division-etat-civil"
+      },
+      "beneficiaires_conditions": "La demande peut être faite par les parents de l’enfant, la matrone ou l’infirmier, le chef de village ou le délégué de quartier….<br />\n",
+      "pieces_statut": {
+        "value": "necessaires",
+        "label": "Pièces nécessaires"
+      },
+      "pieces": [
+        "• Certificat d’accouchement.",
+        "• Cartes nationales d’identité (CNI) des parents de l’enfant.",
+        "• Carte nationale d’identité (CNI) du déclarant."
+      ],
+      "mode_depot": {
+        "value": "mixte",
+        "label": "Une partie des documents en ligne plus un dépôt physique obligatoire"
+      },
+      "modalites_depot": "",
+      "cout_type": {
+        "value": "fixe",
+        "label": "Montant fixe"
+      },
+      "cout_montant": 500,
+      "cout_bareme": "",
+      "delai_type": {
+        "value": "variable",
+        "label": "Délai variable"
+      },
+      "delai_valeur": "",
+      "delai_precision": "1 à 5 jours…",
+      "remise": [
+        {
+          "value": "guichet",
+          "label": "Retrait au guichet de la mairie"
+        },
+        {
+          "value": "representant",
+          "label": "Remise à un représentant dûment autorisé"
+        }
+      ]
+    }
+  },
+  {
+    "key": "ck_elu:132",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "aminata-soumare-diatta",
+    "title": "Aminata Soumare DIATTA",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/aminata-soumare-diatta/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:96",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "djiby-ndong",
+    "title": "Djiby NDONG",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/djiby-ndong/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:95",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "henri-diatta",
+    "title": "Henri DIATTA",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/henri-diatta/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:93",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "louis-diassy",
+    "title": "Louis DIASSY",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/louis-diassy/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:88",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "alkaly-etienne-sadio-diatta",
+    "title": "Alkaly Etienne Sadio DIATTA",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/alkaly-etienne-sadio-diatta/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:87",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "marthe-sambou",
+    "title": "Marthe SAMBOU",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/marthe-sambou/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:86",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "jerome-diassy",
+    "title": "Jerome DIASSY",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/jerome-diassy/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:85",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "marie-diedhiou",
+    "title": "Marie DIEDHIOU",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/marie-diedhiou/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:126",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "boubacar-diabang",
+    "title": "Boubacar DIABANG",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/boubacar-diabang/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:120",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "philipp-ndiaga-ba",
+    "title": "Philipp Ndiaga BA",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/philipp-ndiaga-ba/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:118",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "malang-diatta",
+    "title": "Malang DIATTA",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/malang-diatta/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:117",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "mariama-diedhiou",
+    "title": "Mariama DIEDHIOU",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/mariama-diedhiou/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:116",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "emmanuel-sambou",
+    "title": "Emmanuel SAMBOU",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/emmanuel-sambou/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:115",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "binta-diabang",
+    "title": "Binta DIABANG",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/binta-diabang/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:109",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "mariama-sagna",
+    "title": "Mariama SAGNA",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/mariama-sagna/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:108",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "christhophe-diedhiou",
+    "title": "Christhophe DIEDHIOU",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/christhophe-diedhiou/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:107",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "aida-sadio",
+    "title": "Aida SADIO",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/aida-sadio/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:106",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "dieynaba-faye",
+    "title": "Dieynaba FAYE",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/dieynaba-faye/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:92",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "diatou-sambou",
+    "title": "Diatou SAMBOU",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/diatou-sambou/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:90",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "clarice-diatta",
+    "title": "Clarice DIATTA",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/clarice-diatta/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:89",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "elisabeth-diatta",
+    "title": "Elisabeth DIATTA",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/elisabeth-diatta/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:131",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "gnagna-francoise-diatta",
+    "title": "Gnagna Francoise DIATTA",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/gnagna-francoise-diatta/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:130",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "odette-diatta",
+    "title": "Odette DIATTA",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/odette-diatta/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:125",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "sire-diabang",
+    "title": "Sire DIABANG",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/sire-diabang/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:124",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "djibril-diassy",
+    "title": "Djibril DIASSY",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/djibril-diassy/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:121",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "oumi-thior",
+    "title": "Oumi THIOR",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/oumi-thior/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:113",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "khady-cisse",
+    "title": "Khady CISSE",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/khady-cisse/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:112",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "landing-diedhiou",
+    "title": "Landing DIEDHIOU",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/landing-diedhiou/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:111",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "kadidiatou-sane",
+    "title": "Kadidiatou SANE",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/kadidiatou-sane/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:103",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "ibrahima-fall",
+    "title": "Ibrahima FALL",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/ibrahima-fall/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:98",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "pascal-mane",
+    "title": "Pascal MANE",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/pascal-mane/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:97",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "aminata-mane",
+    "title": "Aminata MANE",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/aminata-mane/",
+    "details": {}
+  },
+  {
+    "key": "ck_elu:77",
+    "kind": "official",
+    "section": "mairie",
+    "slug": "david-diatta",
+    "title": "David DIATTA",
+    "body": "Source : registre des membres du Conseil municipal.",
+    "summary": "Source : registre des membres du Conseil municipal.",
+    "source": "https://cms.communekafountine.com/elus/david-diatta/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:209",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "mariama-diassy",
+    "title": "Mariama DIASSY",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/mariama-diassy/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:183",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "lamine-seck",
+    "title": "Lamine SECK",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/lamine-seck/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:181",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "ibrahima-diatta",
+    "title": "Ibrahima DIATTA",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/ibrahima-diatta/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:179",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "mamadou-seydou-diabang",
+    "title": "Mamadou Seydou DIABANG",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/mamadou-seydou-diabang/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:177",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "boubacar-diabang",
+    "title": "Boubacar DIABANG",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/boubacar-diabang/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:171",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "mamadou-tibabo-diabang",
+    "title": "Mamadou Tibabo DIABANG",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/mamadou-tibabo-diabang/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:170",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "moussa-hamma-maiga",
+    "title": "Moussa Hamma MAIGA",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/moussa-hamma-maiga/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:168",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "libass-badji",
+    "title": "Libass BADJI",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/libass-badji/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:167",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "oumy-cisse",
+    "title": "Oumy CISSE",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/oumy-cisse/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:166",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "mouhamadou-sonko",
+    "title": "Mouhamadou SONKO",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/mouhamadou-sonko/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:165",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "mamadou-lamine-diatta-2",
+    "title": "Mamadou Lamine DIATTA",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/mamadou-lamine-diatta-2/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:162",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "christine-diatta-2",
+    "title": "Christine DIATTA",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/christine-diatta-2/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:160",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "mamadou-lamine-dieme",
+    "title": "Mamadou Lamine DIEME",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/mamadou-lamine-dieme/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:158",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "nfally-badji",
+    "title": "Nfally BADJI",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/nfally-badji/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:157",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "mamadou-lamine-diatta",
+    "title": "Mamadou Lamine DIATTA",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/mamadou-lamine-diatta/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:156",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "tairou-sonko",
+    "title": "Tairou SONKO",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/tairou-sonko/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:155",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "christine-diatta",
+    "title": "Christine DIATTA",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/christine-diatta/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:208",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "moustapha-diabang",
+    "title": "Moustapha DIABANG",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/moustapha-diabang/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:206",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "mouhamadou-sonko-2",
+    "title": "Mouhamadou SONKO",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/mouhamadou-sonko-2/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:204",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "sokhna-sow",
+    "title": "Sokhna SOW",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/sokhna-sow/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:202",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "leontine-diatta",
+    "title": "Léontine DIATTA",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/leontine-diatta/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:200",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "mariama-anastasie-sagna",
+    "title": "Mariama Anastasie SAGNA",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/mariama-anastasie-sagna/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:198",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "bourama-faty",
+    "title": "Bourama FATY",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/bourama-faty/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:196",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "delphine-diatta",
+    "title": "Delphine DIATTA",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/delphine-diatta/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:195",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "emmanuel-sagna",
+    "title": "Emmanuel SAGNA",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/emmanuel-sagna/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:193",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "idrissa-djiba",
+    "title": "Idrissa DJIBA",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/idrissa-djiba/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:191",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "abdoulaye-djibril-diallo",
+    "title": "Abdoulaye Djibril DIALLO",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/abdoulaye-djibril-diallo/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:189",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "ousseynou-mballo",
+    "title": "Ousseynou MBALLO",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/ousseynou-mballo/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:187",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "jean-louis-manga",
+    "title": "Jean Louis MANGA",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/jean-louis-manga/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:186",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "ibrahima-sonko",
+    "title": "Ibrahima SONKO",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/ibrahima-sonko/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:185",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "sounkarou-bodiang",
+    "title": "Sounkarou BODIANG",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/sounkarou-bodiang/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:176",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "modou-diabang",
+    "title": "Modou DIABANG",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/modou-diabang/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:174",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "mamady-bodian",
+    "title": "Mamady BODIAN",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/mamady-bodian/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:173",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "cheikh-atab-diedhiou",
+    "title": "Cheikh Atab DIEDHIOU",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/cheikh-atab-diedhiou/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:153",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "ansoumana-sonko",
+    "title": "Ansoumana SONKO",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/ansoumana-sonko/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:201",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "mariama-gomis-diatta",
+    "title": "Mariama Gomis DIATTA",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/mariama-gomis-diatta/",
+    "details": {}
+  },
+  {
+    "key": "ck_agent:184",
+    "kind": "agent",
+    "section": "mairie",
+    "slug": "ansoumana-bodian",
+    "title": "Ansoumana BODIAN",
+    "body": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "summary": "Agent ou responsable public — information issue de la fiche d’organigramme.",
+    "source": "https://cms.communekafountine.com/administration-municipale/ansoumana-bodian/",
+    "details": {}
+  },
+  {
+    "key": "ck_commission:150",
+    "kind": "commission",
+    "section": "mairie",
+    "slug": "securite",
+    "title": "Sécurité",
+    "body": "Président : Djiby NDONG\nVice-président : Christophe DIEDHIOU\nRapporteur : À renseigner",
+    "summary": "Président : Djiby NDONG Vice-président : Christophe DIEDHIOU Rapporteur : À renseigner",
+    "source": "https://cms.communekafountine.com/commissions/securite/",
+    "details": {}
+  },
+  {
+    "key": "ck_commission:149",
+    "kind": "commission",
+    "section": "mairie",
+    "slug": "passation-des-marches-publics",
+    "title": "Passation des marchés publics",
+    "body": "Président : Marie DIEDHIOU\nVice-président : Landing DIEDHIOU\nRapporteur : À renseigner",
+    "summary": "Président : Marie DIEDHIOU Vice-président : Landing DIEDHIOU Rapporteur : À renseigner",
+    "source": "https://cms.communekafountine.com/commissions/passation-des-marches-publics/",
+    "details": {}
+  },
+  {
+    "key": "ck_commission:148",
+    "kind": "commission",
+    "section": "mairie",
+    "slug": "prevention-reglement-et-gestion-des-conflits",
+    "title": "Prévention, règlement et gestion des conflits",
+    "body": "Président : Djibril DIASSY\nVice-président : Bintou BIAYE\nRapporteur : Souleymane CAMARA",
+    "summary": "Président : Djibril DIASSY Vice-président : Bintou BIAYE Rapporteur : Souleymane CAMARA",
+    "source": "https://cms.communekafountine.com/commissions/prevention-reglement-et-gestion-des-conflits/",
+    "details": {}
+  },
+  {
+    "key": "ck_commission:147",
+    "kind": "commission",
+    "section": "mairie",
+    "slug": "culte-et-affaires-religieuses",
+    "title": "Culte et affaires religieuses",
+    "body": "Président : Aminata MANE\nVice-président : Emmanuel SAMBOU\nRapporteur : Marthe SAMBOU",
+    "summary": "Président : Aminata MANE Vice-président : Emmanuel SAMBOU Rapporteur : Marthe SAMBOU",
+    "source": "https://cms.communekafountine.com/commissions/culte-et-affaires-religieuses/",
+    "details": {}
+  },
+  {
+    "key": "ck_commission:146",
+    "kind": "commission",
+    "section": "mairie",
+    "slug": "economie-et-developpement-durable",
+    "title": "Économie et développement durable",
+    "body": "Président : Diouma CONTE\nVice-président : Edmond Karafa SAMBOU\nRapporteur : Mariama SAGNA",
+    "summary": "Président : Diouma CONTE Vice-président : Edmond Karafa SAMBOU Rapporteur : Mariama SAGNA",
+    "source": "https://cms.communekafountine.com/commissions/economie-et-developpement-durable/",
+    "details": {}
+  },
+  {
+    "key": "ck_commission:145",
+    "kind": "commission",
+    "section": "mairie",
+    "slug": "jeunesse-sports-et-loisirs",
+    "title": "Jeunesse, sports et loisirs",
+    "body": "Président : Seyni DIABANG\nVice-président : Djiby NDONG\nRapporteur : Diarietou GOUDIABY",
+    "summary": "Président : Seyni DIABANG Vice-président : Djiby NDONG Rapporteur : Diarietou GOUDIABY",
+    "source": "https://cms.communekafountine.com/commissions/jeunesse-sports-et-loisirs/",
+    "details": {}
+  },
+  {
+    "key": "ck_commission:144",
+    "kind": "commission",
+    "section": "mairie",
+    "slug": "culture",
+    "title": "Culture",
+    "body": "Président : Sitapha DIASSY\nVice-président : Boubacar DIABANG\nRapporteur : Pascal MANE",
+    "summary": "Président : Sitapha DIASSY Vice-président : Boubacar DIABANG Rapporteur : Pascal MANE",
+    "source": "https://cms.communekafountine.com/commissions/culture/",
+    "details": {}
+  },
+  {
+    "key": "ck_commission:143",
+    "kind": "commission",
+    "section": "mairie",
+    "slug": "tourisme",
+    "title": "Tourisme",
+    "body": "Président : Philipp Ndiaga BA\nVice-président : Elisabeth DIATTA\nRapporteur : Emmanuel SAMBOU",
+    "summary": "Président : Philipp Ndiaga BA Vice-président : Elisabeth DIATTA Rapporteur : Emmanuel SAMBOU",
+    "source": "https://cms.communekafountine.com/commissions/tourisme/",
+    "details": {}
+  },
+  {
+    "key": "ck_commission:142",
+    "kind": "commission",
+    "section": "mairie",
+    "slug": "hydraulique-electricite-et-assainissement",
+    "title": "Hydraulique, électricité et assainissement",
+    "body": "Président : Henry DIATTA\nVice-président : Aïda SADIO\nRapporteur : Diatou SAMBOU",
+    "summary": "Président : Henry DIATTA Vice-président : Aïda SADIO Rapporteur : Diatou SAMBOU",
+    "source": "https://cms.communekafountine.com/commissions/hydraulique-electricite-et-assainissement/",
+    "details": {}
+  },
+  {
+    "key": "ck_commission:141",
+    "kind": "commission",
+    "section": "mairie",
+    "slug": "etude-prospective-et-partenariats",
+    "title": "Étude prospective et partenariats",
+    "body": "Président : Christophe DIEDHIOU\nVice-président : Clarisse DIATTA (Abéné)\nRapporteur : À renseigner",
+    "summary": "Président : Christophe DIEDHIOU Vice-président : Clarisse DIATTA (Abéné) Rapporteur : À renseigner",
+    "source": "https://cms.communekafountine.com/commissions/etude-prospective-et-partenariats/",
+    "details": {}
+  },
+  {
+    "key": "ck_commission:140",
+    "kind": "commission",
+    "section": "mairie",
+    "slug": "cooperation-decentralisee",
+    "title": "Coopération décentralisée",
+    "body": "Président : Landing DIEDHIOU\nVice-président : Alkaly Etienne Sadio DIATTA\nRapporteur : Diatou SAMBOU",
+    "summary": "Président : Landing DIEDHIOU Vice-président : Alkaly Etienne Sadio DIATTA Rapporteur : Diatou SAMBOU",
+    "source": "https://cms.communekafountine.com/commissions/cooperation-decentralisee/",
+    "details": {}
+  },
+  {
+    "key": "ck_commission:139",
+    "kind": "commission",
+    "section": "mairie",
+    "slug": "education-alphabetisation-promotion-des-langues-nationales-et-formation-professionnelle",
+    "title": "Éducation, alphabétisation, promotion des langues nationales et formation professionnelle",
+    "body": "Président : Jérôme DIASSY\nVice-président : Diarietou GOUDIABY\nRapporteur : Ibrahima DIEME",
+    "summary": "Président : Jérôme DIASSY Vice-président : Diarietou GOUDIABY Rapporteur : Ibrahima DIEME",
+    "source": "https://cms.communekafountine.com/commissions/education-alphabetisation-promotion-des-langues-nationales-et-formation-professionnelle/",
+    "details": {}
+  },
+  {
+    "key": "ck_commission:138",
+    "kind": "commission",
+    "section": "mairie",
+    "slug": "population-action-sociale-genre-et-equite",
+    "title": "Population, action sociale, genre et équité",
+    "body": "Président : Souleymane CAMARA\nVice-président : Dieyneba FAYE\nRapporteur : Awa MBALLO",
+    "summary": "Président : Souleymane CAMARA Vice-président : Dieyneba FAYE Rapporteur : Awa MBALLO",
+    "source": "https://cms.communekafountine.com/commissions/population-action-sociale-genre-et-equite/",
+    "details": {}
+  },
+  {
+    "key": "ck_commission:137",
+    "kind": "commission",
+    "section": "mairie",
+    "slug": "sante",
+    "title": "Santé",
+    "body": "Président : Awa MBALLO\nVice-président : Aïssatou DIASSY\nRapporteur : Aissata SANE",
+    "summary": "Président : Awa MBALLO Vice-président : Aïssatou DIASSY Rapporteur : Aissata SANE",
+    "source": "https://cms.communekafountine.com/commissions/sante/",
+    "details": {}
+  },
+  {
+    "key": "ck_commission:136",
+    "kind": "commission",
+    "section": "mairie",
+    "slug": "commission-domaniale",
+    "title": "Commission domaniale",
+    "body": "Président : Bourama DIATTA\nVice-président : Gnagna Francoise DIATTA\nRapporteur : Djibril DIASSY",
+    "summary": "Président : Bourama DIATTA Vice-président : Gnagna Francoise DIATTA Rapporteur : Djibril DIASSY",
+    "source": "https://cms.communekafountine.com/commissions/commission-domaniale/",
+    "details": {}
+  },
+  {
+    "key": "ck_commission:135",
+    "kind": "commission",
+    "section": "mairie",
+    "slug": "urbanisme-habitat-et-amenagement-du-territoire",
+    "title": "Urbanisme, habitat et aménagement du territoire",
+    "body": "Président : Paul DIATTA\nVice-président : Ibrahima FALL\nRapporteur : À renseigner",
+    "summary": "Président : Paul DIATTA Vice-président : Ibrahima FALL Rapporteur : À renseigner",
+    "source": "https://cms.communekafountine.com/commissions/urbanisme-habitat-et-amenagement-du-territoire/",
+    "details": {}
+  },
+  {
+    "key": "ck_commission:134",
+    "kind": "commission",
+    "section": "mairie",
+    "slug": "environnement-et-gestion-des-ressources-naturelles",
+    "title": "Environnement et gestion des ressources naturelles",
+    "body": "Président : Ibrahima FALL\nVice-président : Paul DIATTA\nRapporteur : À renseigner",
+    "summary": "Président : Ibrahima FALL Vice-président : Paul DIATTA Rapporteur : À renseigner",
+    "source": "https://cms.communekafountine.com/commissions/environnement-et-gestion-des-ressources-naturelles/",
+    "details": {}
+  },
+  {
+    "key": "ck_commission:133",
+    "kind": "commission",
+    "section": "mairie",
+    "slug": "planification-et-finances",
+    "title": "Planification et finances",
+    "body": "Président : Abdoulaye DEMBA\nVice-président : Elisabeth DIATTA\nRapporteur : Mariama DIEDHIOU",
+    "summary": "Président : Abdoulaye DEMBA Vice-président : Elisabeth DIATTA Rapporteur : Mariama DIEDHIOU",
+    "source": "https://cms.communekafountine.com/commissions/planification-et-finances/",
+    "details": {}
+  },
+  {
+    "key": "ck_session:639",
+    "kind": "session",
+    "section": "transparence",
+    "slug": "session-du-22-decembre-2026",
+    "title": "Session du 22  Decembre 2026",
+    "body": "",
+    "summary": "",
+    "source": "https://cms.communekafountine.com/sessions-du-conseil/session-du-22-decembre-2026/",
+    "details": {
+      "type_session": "Ordinaire",
+      "date_session": "20261222",
+      "heure_session": "09:30:00",
+      "lieu_session": "Salle des délibérations",
+      "ordre_du_jour": "Vote du budget de la Commune pour l'exercice 2027 ;\nDélibération sur les affectations de parcelles pour :\nle projet de construction de centres de formation professionnelle et de compétences à Diana ;\nle projet de construction d'un centre de formation professionnelle aux métiers de la pêche et de la haute couture à Kafountine ;\nDélibération sur les réaffectations de parcelles.",
+      "statut_session": "Convoquée",
+      "documents_session": [
+        {
+          "categorie": "Convocation",
+          "nom": "Convocation",
+          "numero": "",
+          "fichier": 661,
+          "url": "https://cms.communekafountine.com/wp-content/uploads/2026/12/Convocation.pdf"
+        }
+      ]
+    }
+  },
+  {
+    "key": "ck_session:621",
+    "kind": "session",
+    "section": "transparence",
+    "slug": "session-du-05-septembre-2026",
+    "title": "Session du 05 Septembre  2026",
+    "body": "",
+    "summary": "",
+    "source": "https://cms.communekafountine.com/sessions-du-conseil/session-du-05-septembre-2026/",
+    "details": {
+      "type_session": "Ordinaire",
+      "date_session": "20260905",
+      "heure_session": "14:05:00",
+      "lieu_session": "Salle du conseil de la mairieecri cela sans faut",
+      "ordre_du_jour": "1. Vote du compte administratif de l’exercice 2025.\n\n2. Virement de crédits d’un montant de trois millions (3 000 000) de francs CFA du service 210, compte 6402 « Assurance de véhicules », vers le service 321, compte 6334 « Frais d’hôtel et de restauration ».\n\n3. Autorisation de signature d’une convention entre la Commune de Kafountine et Salvia Biome, relative au projet « Naatangué » de restauration des écosystèmes de mangrove avec les communautés de Casamance et du Sine-Saloum au Sénégal.\n\n4. Délibération portant modification des redevances et des taxes municipales.\n\n5. Adoption de la proposition relative au nouveau logo de la Commune de Kafountine et à la création de son site Internet officiel, de sa page Facebook, de son compte Instagram et de sa chaîne YouTube.\n\n6. Délibération sur les affectations de parcelles.\n\n7. Délibération sur les désaffectations de parcelles.\n\n8. Délibération sur les réaffectations de parcelles.\n\n9. Délibération sur la création d’une régie de recettes.",
+      "statut_session": "Clôturée",
+      "documents_session": null
+    }
+  },
+  {
+    "key": "ck_session:619",
+    "kind": "session",
+    "section": "transparence",
+    "slug": "session-du-12-mars-2026",
+    "title": "Session du 12 Mars 2026",
+    "body": "",
+    "summary": "",
+    "source": "https://cms.communekafountine.com/sessions-du-conseil/session-du-12-mars-2026/",
+    "details": {
+      "type_session": "Ordinaire",
+      "date_session": "20260312",
+      "heure_session": "11:50:00",
+      "lieu_session": "Salle du conseil municipal de la mairie",
+      "ordre_du_jour": "1. Demande d’avis du conseil municipal sur le projet de réalisation de deux centrales solaires à Hitou, respectivement dans les quartiers de Katène et de Djiventhe.\r\n\r\n2. Demande d’avis du conseil municipal sur l’ouverture d’une carrière à Colomba et à Albadar.\r\n\r\n3. Demande d’autorisation du conseil municipal pour la création d’un centre secondaire d’état civil à Niomoune.\r\n\r\n4. Demande d’autorisation de signature d’une convention de partenariat entre la Commune de Kafountine et l’association Bolongs.\r\n\r\n5. Demande d’avis sur le projet de construction d’infrastructures sportives de proximité comprenant notamment des gradins de 100 places et des terrains de basketball, de handball et de volleyball, sur une superficie minimale de 300 m².\r\n\r\n6. Délibération sur les affectations, les désaffectations et les réaffectations de parcelles.\r\n\r\n7. Délibération sur la première autorisation spéciale d’inscription, en recettes et en dépenses, des reports du budget 2025 au budget 2026.",
+      "statut_session": "Clôturée",
+      "documents_session": null
+    }
+  },
+  {
+    "key": "ck_session:617",
+    "kind": "session",
+    "section": "transparence",
+    "slug": "session-du-11-juillet-2026",
+    "title": "Session du 11 juillet 2026",
+    "body": "",
+    "summary": "",
+    "source": "https://cms.communekafountine.com/sessions-du-conseil/session-du-11-juillet-2026/",
+    "details": {
+      "type_session": "Ordinaire",
+      "date_session": "20260711",
+      "heure_session": "12:16:00",
+      "lieu_session": "Salle du conseil municipal de la mairie",
+      "ordre_du_jour": "1. Demande d’autorisation de signature d’une convention entre la Commune de Kafountine et ALLCOT-LIMITED, dans le cadre du projet « Allcot Blue Carbone ABC Mangrove Sénégal ».\r\n\r\n2. Demande d’autorisation de signature d’une convention de partenariat de coopération décentralisée entre la Commune de Kafountine et la Commune de Poirino (Italie).\r\n\r\n3. Demande d’avis sur la réalisation d’une centrale solaire dans le village de Boune par le PUDC.\r\n\r\n4. Demande d’avis sur la réalisation d’une centrale dans le village de Kailo par le PUDC.\r\n\r\n5. Demande d’avis sur le projet de construction d’une école élémentaire comprenant des bâtiments de type RDC et R+1, située à Kafountine sur une parcelle d’un hectare.\r\n\r\n6. Demande d’avis sur l’affectation d’une parcelle destinée à abriter le poste du service des Eaux et Forêts à Kafountine.\r\n\r\n7. Délibération sur la désaffectation de la parcelle précédemment affectée à l’implantation d’un complexe frigorifique, située à Kafountine, dans le quartier de Batara.\r\n\r\n8. Délibération sur les affectations de parcelles.\r\n\r\n9. Délibération sur les réaffectations de parcelles.\r\n\r\n10. Délibération sur les désaffectations de parcelles.",
+      "statut_session": "Clôturée",
+      "documents_session": null
+    }
+  },
+  {
+    "key": "ck_projet:540",
+    "kind": "project",
+    "section": "projets",
+    "slug": "projet-de-promotion-de-la-gestion-integre-et-de-leconomie-des-dechets-solides-au-senegalpromoged",
+    "title": "PROJET DE PROMOTION DE LA GESTION INTÉGRÉE ET DE L’ÉCONOMIE DES DÉCHETS SOLIDES AU SÉNÉGAL (PROMOGED)",
+    "body": "Le Projet de promotion de la gestion intégrée et de l’économie des déchets solides au Sénégal (PROMOGED) vise à améliorer durablement la gestion des déchets et à offrir aux populations un cadre de vie plus propre et plus sain.\nIl contribue au renforcement des services de collecte et de traitement des déchets, tout en encourageant leur valorisation, notamment par le recyclage. Le projet favorise également la collaboration entre les acteurs publics, les collectivités territoriales, les communautés et le secteur privé pour développer des solutions adaptées aux besoins des territoires.",
+    "summary": "Le Projet de promotion de la gestion intégrée et de l’économie des déchets solides au Sénégal (PROMOGED) vise à améliorer durablement la gestion des déchets et à offrir aux populations un cadre de vie plus propre et plus sain. Il contribue au renforcement des services de collecte et de traitement des déchets, tout en encourageant […]",
+    "source": "https://cms.communekafountine.com/projets-municipaux/projet-de-promotion-de-la-gestion-integre-et-de-leconomie-des-dechets-solides-au-senegalpromoged/",
+    "details": {
+      "statut_projet": "En cours",
+      "objectifs": "Le Projet de promotion de la gestion intégrée et de l’économie des déchets solides au Sénégal (PROMOGED) vise à améliorer durablement la gestion des déchets et à offrir aux populations un cadre de vie plus propre et plus sain.\r\n\r\nIl contribue au renforcement des services de collecte et de traitement des déchets, tout en encourageant leur valorisation, notamment par le recyclage. Le projet favorise également la collaboration entre les acteurs publics, les collectivités territoriales, les communautés et le secteur privé pour développer des solutions adaptées aux besoins des territoires.",
+      "date_demarrage": "",
+      "date_fin": "",
+      "financement": "Le projet bénéficie d’un financement de 43 000 000 FCFA. Il est porté par l’État du Sénégal avec l’appui de ses partenaires au développement : la Banque mondiale, l’Agence française de développement (AFD), la Banque européenne d’investissement (BEI) et l’Agence espagnole de coopération internationale pour le développement (AECID).",
+      "budget_total": null,
+      "maitre_ouvrage": "",
+      "etapes_avancement": "Date début du projet : 27/10/2025\r\nNiveau d'avancement : 10%",
+      "reference_document": ""
+    }
+  },
+  {
+    "key": "ck_projet:538",
+    "kind": "project",
+    "section": "projets",
+    "slug": "programme-nationale-de-developpement-local-pndl",
+    "title": "PROGRAMME NATIONAL DE DÉVELOPPEMENT LOCAL (PNDL)",
+    "body": "Démarré le 6 février 2025, le Programme national de développement local (PNDL) vise à contribuer à la réduction de la pauvreté en améliorant durablement l’accès des populations, en particulier les plus vulnérables, aux services socioéconomiques de base.\nIl repose sur une collaboration entre les services de l’État, les collectivités territoriales, les communautés locales et le secteur privé. À travers cette mobilisation, le programme entend répondre aux besoins des populations et soutenir le développement des territoires dans le cadre des politiques de décentralisation et de développement local.",
+    "summary": "Démarré le 6 février 2025, le Programme national de développement local (PNDL) vise à contribuer à la réduction de la pauvreté en améliorant durablement l’accès des populations, en particulier les plus vulnérables, aux services socioéconomiques de base. Il repose sur une collaboration entre les services de l’État, les collectivités territoriales, les communautés locales et le […]",
+    "source": "https://cms.communekafountine.com/projets-municipaux/programme-nationale-de-developpement-local-pndl/",
+    "details": {
+      "statut_projet": "En cours",
+      "objectifs": "Démarré le 6 février 2025, le Programme national de développement local (PNDL) vise à contribuer à la réduction de la pauvreté en améliorant durablement l’accès des populations, en particulier les plus vulnérables, aux services socioéconomiques de base.\r\n\r\nIl repose sur une collaboration entre les services de l’État, les collectivités territoriales, les communautés locales et le secteur privé. À travers cette mobilisation, le programme entend répondre aux besoins des populations et soutenir le développement des territoires dans le cadre des politiques de décentralisation et de développement local.",
+      "date_demarrage": "",
+      "date_fin": "",
+      "financement": "Financement :  Vingt millions de francs CFA. = 20 000 000 FCFA",
+      "budget_total": null,
+      "maitre_ouvrage": "",
+      "etapes_avancement": "55% de réalisations",
+      "reference_document": ""
+    }
+  },
+  {
+    "key": "ck_alerte:659",
+    "kind": "alert",
+    "section": "vie-communale",
+    "slug": "campagne-de-vaccination",
+    "title": "Campagne de vaccination",
+    "body": "",
+    "summary": "",
+    "source": "https://cms.communekafountine.com/alertes-municipales/campagne-de-vaccination/",
+    "details": {
+      "priorite": "urgent",
+      "statut": "en_cours",
+      "consignes": "Participez massivement a cette campagne de vaccination financée par l'Etat du Sénégal",
+      "date_debut": "2026-12-10 00:00:00",
+      "date_fin": "2026-12-16 00:00:00",
+      "source": "Ministére de la Santé",
+      "service_emetteur": "Mairie"
+    }
+  },
+  {
+    "key": "ck_alerte:643",
+    "kind": "alert",
+    "section": "vie-communale",
+    "slug": "meteo",
+    "title": "METEO",
+    "body": "",
+    "summary": "",
+    "source": "https://cms.communekafountine.com/alertes-municipales/meteo/",
+    "details": {
+      "priorite": "important",
+      "statut": "levee",
+      "consignes": "Ne pas aller en mer",
+      "date_debut": "2026-12-16 00:00:00",
+      "date_fin": "2026-12-23 00:00:00",
+      "source": "ANACIM",
+      "service_emetteur": "Services techniques de la Mairie"
+    }
+  },
+  {
+    "key": "actualites:794",
+    "kind": "news",
+    "section": "vie-communale",
+    "slug": "la-commune-de-kafountine-prepare-le-lancement-dune-ferme-integree-agroecologique-et-ecotouristique-de-5-hectares-a-kassel",
+    "title": "La Commune de Kafountine prépare le lancement d’une ferme intégrée agroécologique et écotouristique de 5 hectares à Kassel",
+    "body": "Une nouvelle étape dans le développement des fermes agricoles scolaires intégrées\nLe dimanche 20 décembre 2026, M. Ousseynou MBALLO, chef de la Division des services techniques de la mairie de la Commune de Kafountine, a effectué une visite du site destiné à accueillir la future ferme intégrée agroécologique et écotouristique du village de Kassel.\nEn complément des fermes agricoles scolaires intégrées de Colomba et de Kafountine 3, ce nouveau projet marque une étape supplémentaire dans la stratégie municipale de promotion de l’agriculture durable, de l’éducation et du développement économique communautaire.\nCinq hectares au service de l’école, des femmes et des jeunes\nD’une superficie totale de cinq hectares, la future ferme sera organisée autour de trois espaces complémentaires :\n3 hectares dédiés à l’école ;\n1 hectare dédié aux femmes ;\n1 hectare dédié aux jeunes.\nCette répartition traduit la vocation inclusive du projet, qui entend associer l’apprentissage scolaire, l’autonomisation économique des femmes et l’insertion des jeunes autour d’une dynamique de production agricole durable.\nLa dimension écotouristique vient également enrichir cette ambition en associant la valorisation du patrimoine naturel du village au développement économique local.\nUn engagement communautaire exemplaire\nLa visite du site s’est déroulée en présence du chef de village, des notables et des jeunes de Kassel, dont la mobilisation témoigne de l’intérêt accordé à cette initiative.\nLa municipalité salue et remercie l’ensemble de la communauté villageoise pour son engagement et sa volonté de contribuer à la concrétisation de ce projet d’intérêt collectif.\nÀ travers cette initiative, la Commune de Kafountine poursuit son ambition de promouvoir un développement territorial inclusif, durable et ancré dans les réalités de ses villages.\nKassel, village agroécologique et écotouristique d’intérêt communautaire : une ambition partagée, une dynamique collective.\nMairie de la Commune de Kafountine\n« Unie par l’eau, forte par ses villages. »",
+    "summary": "Le dimanche 20 décembre 2026, M. Ousseynou MBALLO, chef de la Division des services techniques, a visité le site de la future ferme intégrée agroécologique et écotouristique de Kassel. D’une superficie de cinq hectares, ce projet destiné à l’école, aux femmes et aux jeunes s’inscrit dans la dynamique municipale de développement des fermes agricoles scolaires intégrées et bénéficie d’un engagement ",
+    "source": "https://cms.communekafountine.com/actualites/la-commune-de-kafountine-prepare-le-lancement-dune-ferme-integree-agroecologique-et-ecotouristique-de-5-hectares-a-kassel/",
+    "details": {
+      "date_actualite": "2026-12-20",
+      "auteur_service": "Cellule Communication de la Mairie",
+      "lieu": "Kassel",
+      "source_externe": ""
+    }
+  },
+  {
+    "key": "actualites:786",
+    "kind": "news",
+    "section": "vie-communale",
+    "slug": "gouvernance-sanitaire-la-commune-de-kafountine-mobilise-ses-six-postes-de-sante-autour-des-priorites-de-2027",
+    "title": "Gouvernance sanitaire : la Commune de Kafountine mobilise ses six postes de santé autour des priorités de 2027",
+    "body": "Une première session consacrée à la gouvernance sanitaire locale\nLe samedi 19 décembre 2026, la salle de réunion de la mairie de la Commune de Kafountine a accueilli la première session réunissant les conseils de direction des Comités de développement sanitaire (CDS) des six postes de santé de la commune : Abéné, Couba, Diannah, Diogué, Kafountine et Niomoune.\nPrésidée par M. David DIATTA, maire de la Commune de Kafountine, cette rencontre constitue un cadre de concertation, de coordination et de planification de l’action sanitaire à l’échelle communale.\nBilan des activités et perspectives pour 2027\nLes travaux ont porté sur les missions des Comités de développement sanitaire ainsi que sur le rôle et le fonctionnement de leurs différents organes :\nL’Assemblée générale ;\nLe Conseil de direction ;\nLe Secrétariat exécutif.\nChaque conseil de direction a présenté son rapport d’activités, son rapport financier, son projet de budget ainsi que son plan d’action pour l’exercice 2027.\nCes présentations ont permis d’examiner les enjeux et les défis sanitaires propres à chaque poste de santé, mais également ceux qui concernent l’ensemble du territoire communal.\nDeux préoccupations majeures au cœur des échanges\nDeux problématiques particulièrement importantes ont été soulevées au cours de la session.\nLa persistance des accouchements à domicile\nLa persistance de cette pratique souligne la nécessité de renforcer les actions de sensibilisation auprès des populations afin de promouvoir les accouchements dans les structures sanitaires.\nLa déclaration des naissances dans les délais\nLes échanges ont également mis en évidence les difficultés liées à la déclaration tardive ou à l’absence de déclaration des naissances, une situation susceptible de compromettre l’accès ultérieur des enfants aux documents d’état civil.\nRenforcer la collaboration entre les services sanitaires et l’état civil\nFace à ces préoccupations, le maire et les infirmiers chefs de poste sont convenus de mettre en place, en collaboration avec le service municipal de l’état civil, un dispositif visant à faciliter la déclaration des naissances dans les délais.\nCette démarche entend renforcer la coordination entre les structures sanitaires et l’administration municipale, au bénéfice des nouveau-nés et de leurs familles.\nÀ travers cette initiative, la Commune de Kafountine réaffirme son engagement en faveur d’une gouvernance sanitaire concertée, d’une meilleure protection maternelle et infantile et de la préservation des droits de chaque enfant.\nMairie de la Commune de Kafountine\n« Unie par l’eau, forte par ses villages. »",
+    "summary": "La Commune de Kafountine réunit ses six Comités de développement sanitaire pour renforcer la gouvernance sanitaire locale et faciliter la déclaration des naissances.",
+    "source": "https://cms.communekafountine.com/actualites/gouvernance-sanitaire-la-commune-de-kafountine-mobilise-ses-six-postes-de-sante-autour-des-priorites-de-2027/",
+    "details": {
+      "date_actualite": "2026-12-19",
+      "auteur_service": "Cellule Communication Mairie",
+      "lieu": "Mairie",
+      "source_externe": ""
+    }
+  },
+  {
+    "key": "actualites:742",
+    "kind": "news",
+    "section": "vie-communale",
+    "slug": "gouvernance-fonciere-le-maire-de-kafountine-contribue-aux-reflexions-de-lunion-des-magistrats-senegalais",
+    "title": "Gouvernance foncière : le maire de Kafountine contribue aux réflexions de l’Union des magistrats sénégalais",
+    "body": "Une journée scientifique au cœur des enjeux de gouvernance foncière\nLe vendredi 18 décembre 2026, le maire de la Commune de Kafountine, M. David DIATTA, a pris part à la journée scientifique organisée par le Comité de ressort de Ziguinchor de l’Union des magistrats sénégalais (UMS), autour du thème général : « Contentieux foncier dans les juridictions de base ».\nCette initiative constitue un cadre privilégié de réflexion, de partage d’expériences et de dialogue institutionnel autour des problématiques foncières, dont les implications juridiques, sociales, économiques et territoriales revêtent une importance particulière pour les collectivités territoriales.\nLe rôle de la commune dans les procédures foncières\nInvité à apporter la perspective des collectivités territoriales, le maire de la Commune de Kafountine a présenté une communication portant sur « Le rôle de la commune dans les procédures foncières ».\nCette contribution place au cœur des réflexions les responsabilités des communes en matière de gouvernance foncière, les relations entre les autorités municipales et les institutions compétentes, ainsi que les enjeux liés à la prévention des conflits et à la sécurisation des procédures.\nDans un contexte où le foncier constitue un levier stratégique du développement territorial, sa gestion représente un enjeu majeur de cohésion sociale, de sécurité juridique, d’aménagement du territoire et de développement économique local.\nPour une gouvernance foncière concertée et responsable\nLa participation du maire de Kafountine à cette journée scientifique témoigne de la volonté de la municipalité de contribuer activement aux réflexions institutionnelles sur les grandes problématiques qui structurent l’avenir des territoires.\nElle souligne également l’importance d’un dialogue permanent entre les collectivités territoriales, les institutions judiciaires et les autres acteurs intervenant dans la gouvernance foncière.\nÀ travers cette contribution, la Commune de Kafountine réaffirme son engagement en faveur d’une gouvernance territoriale responsable, fondée sur la légalité, la transparence, la concertation et la préservation de la cohésion sociale.\nMairie de la Commune de Kafountine\n« Unie par l’eau, forte par ses villages. »",
+    "summary": "M. David DIATTA, maire de la Commune de Kafountine, apporte sa contribution aux réflexions de l’Union des magistrats sénégalais sur les enjeux de gouvernance foncière.",
+    "source": "https://cms.communekafountine.com/actualites/gouvernance-fonciere-le-maire-de-kafountine-contribue-aux-reflexions-de-lunion-des-magistrats-senegalais/",
+    "details": {
+      "date_actualite": "2026-12-18",
+      "auteur_service": "Cellule Communication de la Mairie",
+      "lieu": "Ziguinchor",
+      "source_externe": ""
+    }
+  },
+  {
+    "key": "actualites:734",
+    "kind": "news",
+    "section": "vie-communale",
+    "slug": "mairie-commune-kafountine-quand-la-formalisation-ouvre-les-portes-de-la-formation",
+    "title": "Commune de Kafountine : quand la formalisation ouvre aux artisans les portes de la formation professionnelle",
+    "body": "De la formalisation à la formation : des résultats concrets\nLe mercredi 16 décembre 2026, au Foyer des jeunes Black and White, la Commune de Kafountine a procédé à la remise solennelle d’attestations aux artisans menuisiers métalliques ayant bénéficié d’une formation en renforcement de capacités dispensée par le Fonds de financement de la formation professionnelle et technique (3FPT).\nPréalablement accompagnés dans leur processus de formalisation par le Guichet emploi municipal, ces artisans ont pu accéder à une première opportunité de formation professionnelle.\nCette expérience illustre concrètement les perspectives qu’offre la formalisation des activités économiques en matière de développement des compétences et d’accès aux dispositifs d’accompagnement.\nÀ l’occasion de cette cérémonie, les bénéficiaires ont exprimé leur reconnaissance à M. David DIATTA, maire de la Commune de Kafountine, ainsi qu’à la municipalité pour l’accompagnement reçu.\nLe Guichet emploi municipal : un dispositif au service des acteurs économiques\nCette remise d’attestations témoigne des premiers résultats de l’accompagnement proposé par le Guichet emploi municipal, dont les principales missions consistent à :\nInformer et orienter les jeunes, les artisans et les autres acteurs économiques ;\nAccompagner la formalisation des activités professionnelles ;\nFaciliter l’accès aux formations et aux dispositifs de renforcement des compétences ;\nFavoriser la mise en relation avec les institutions financières ;\nOrienter les bénéficiaires vers les opportunités professionnelles et entrepreneuriales.\nUn appel à l’ensemble des acteurs économiques du territoire\nÀ travers cette initiative, la municipalité invite les artisans, commerçants, entrepreneurs, jeunes porteurs de projets et autres acteurs économiques à se rapprocher du Guichet emploi municipal afin de bénéficier des dispositifs d’accompagnement adaptés à leurs besoins.\nLa Commune de Kafountine réaffirme ainsi son engagement en faveur de l’employabilité, de l’entrepreneuriat et du développement économique local.\nSe formaliser pour accéder aux opportunités, se former pour progresser et se structurer pour se développer durablement.\nMairie de la Commune de Kafountine\n« Unie par l’eau, forte par ses villages. »",
+    "summary": "Accompagnés dans leur formalisation par le Guichet emploi municipal, des artisans menuisiers métalliques de la Commune de Kafountine bénéficient d’une formation professionnelle du 3FPT.",
+    "source": "https://cms.communekafountine.com/actualites/mairie-commune-kafountine-quand-la-formalisation-ouvre-les-portes-de-la-formation/",
+    "details": {
+      "date_actualite": "2026-12-16",
+      "auteur_service": "Cellule Communication Mairie",
+      "lieu": "Foyer des jeunes Black and White",
+      "source_externe": ""
+    }
+  },
+  {
+    "key": "actualites:706",
+    "kind": "news",
+    "section": "vie-communale",
+    "slug": "kafountine-ouvre-un-nouveau-chapitre-de-son-histoire-numerique",
+    "title": "Kafountine ouvre un nouveau chapitre de son histoire numérique",
+    "body": "Un Portail citoyen, pour rapprocher l’administration municipale des populations et faciliter l’accès aux services publics.\nKafountine360.com : pour valoriser les richesses, les potentialités et les opportunités du territoire.\nUn progiciel, pour moderniser et optimiser la gestion administrative municipale.\nCouronnée de succès, cette cérémonie a enregistré une forte mobilisation de la jeunesse, des délégués de quartier et des notables, ainsi que la présence de M. Moustapha Coly, adjoint au maire de Balingor, représentant le président de l’Association des maires du Boulouf.\nBien au-delà d’une innovation technologique, cette initiative traduit une ambition forte : bâtir une commune plus accessible, plus attractive, mieux administrée et résolument tournée vers l’avenir.",
+    "summary": "Une nouvelle page s’écrit dans l’histoire de Kafountine. Ce mercredi 16 décembre 2026, la commune a officiellement lancé trois plateformes numériques qui ambitionnent de transformer durablement la gouvernance locale : Communekafountine.com.",
+    "source": "https://cms.communekafountine.com/actualites/kafountine-ouvre-un-nouveau-chapitre-de-son-histoire-numerique/",
+    "details": {
+      "date_actualite": "2026-12-16",
+      "auteur_service": "Cellule Communication Mairie",
+      "lieu": "Foyer des jeunes Black and White",
+      "source_externe": ""
+    }
+  },
+  {
+    "key": "actualites:394",
+    "kind": "news",
+    "section": "vie-communale",
+    "slug": "inauguration-du-portail-numerique-de-la-commune-de-kafountine",
+    "title": "Inauguration du Portail numérique de la Commune de kafountine",
+    "body": "",
+    "summary": "",
+    "source": "https://cms.communekafountine.com/actualites/inauguration-du-portail-numerique-de-la-commune-de-kafountine/",
+    "details": {
+      "date_actualite": "2026-12-16",
+      "auteur_service": "Service communication",
+      "lieu": "Hotel de vIlle de la Mairie",
+      "source_externe": ""
+    }
+  }
+]

@@ -63,6 +63,21 @@ Le fichier `compose.yml` prévoit PostgreSQL, une application Gunicorn et une en
 - Planifier `python manage.py prune_limits` et la suppression des sessions expirées avec `python manage.py clearsessions`. Organiser la révocation des comptes, la surveillance et la réponse aux incidents.
 - Les liens d’activation sont valables 24 heures. Éviter de journaliser les paramètres d’URL sur le proxy externe. Définir les durées de conservation et les formalités de protection des données avec la mairie avant ouverture.
 
+## Fiches métier et reprise de Kafountine
+
+Les fiches spécialisées sont accessibles depuis « Fiches métier » dans chaque rubrique du tableau de bord. Les démarches contiennent les pièces, le mode de dépôt, le coût, le délai et le service responsable. Les relations vers les services sont limitées à la même commune.
+
+Le fichier `portal/data/kafountine_reference.json` est un instantané des fiches publiques exposées par le CMS WordPress de référence. Les données des villages et quartiers sont exclues. Les documents liés restent hébergés à leur source.
+
+Pour vérifier puis importer sur la commune de Kafountine, depuis le conteneur applicatif
+
+```bash
+python manage.py import_kafountine_reference IDENTIFIANT_SUPERADMIN
+python manage.py import_kafountine_reference IDENTIFIANT_SUPERADMIN --apply
+```
+
+L’import crée des brouillons et conserve les références source. Une seconde exécution ignore les fiches déjà importées. La validation et la publication suivent le circuit éditorial habituel.
+
 ## Vérifications
 
 `python manage.py test portal` vérifie notamment le second facteur, l’isolement des communes et des dossiers, la validation des publications, la protection CSRF et les limites de requêtes. Exécuter aussi `python manage.py check --deploy` avec la configuration de production, les tests du proxy et une revue de sécurité indépendante avant ouverture.

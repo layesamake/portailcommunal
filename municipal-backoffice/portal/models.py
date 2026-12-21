@@ -46,6 +46,30 @@ class Section(models.TextChoices):
     VIE = "vie-communale", "Vie communale"
     PARTICIPATION = "participation", "Participation citoyenne"
 
+class ContentKind(models.TextChoices):
+    ARTICLE = "article", "Article"
+    SERVICE = "service", "Service municipal"
+    PROCEDURE = "procedure", "Démarche administrative"
+    OFFICIAL = "official", "Élu municipal"
+    AGENT = "agent", "Agent municipal"
+    COMMISSION = "commission", "Commission"
+    SESSION = "session", "Session du conseil"
+    PROJECT = "project", "Projet"
+    DOCUMENT = "document", "Document public"
+    PROCUREMENT = "procurement", "Marché public"
+    ALERT = "alert", "Alerte"
+    EVENT = "event", "Événement"
+    NEWS = "news", "Actualité"
+
+KIND_SECTION = {
+    ContentKind.SERVICE: Section.SERVICES, ContentKind.PROCEDURE: Section.SERVICES,
+    ContentKind.OFFICIAL: Section.MAIRIE, ContentKind.AGENT: Section.MAIRIE,
+    ContentKind.COMMISSION: Section.MAIRIE, ContentKind.SESSION: Section.TRANSPARENCE,
+    ContentKind.PROJECT: Section.PROJETS, ContentKind.DOCUMENT: Section.TRANSPARENCE,
+    ContentKind.PROCUREMENT: Section.TRANSPARENCE, ContentKind.ALERT: Section.VIE,
+    ContentKind.EVENT: Section.VIE, ContentKind.NEWS: Section.VIE,
+}
+
 class Content(models.Model):
     class State(models.TextChoices):
         DRAFT = "draft", "Brouillon"
@@ -54,10 +78,13 @@ class Content(models.Model):
         ARCHIVED = "archived", "Archivé"
     municipality = models.ForeignKey(Municipality, verbose_name="Commune", on_delete=models.PROTECT)
     section = models.CharField("Rubrique", max_length=30, choices=Section.choices)
+    kind = models.CharField("Type de fiche", max_length=20, choices=ContentKind.choices, default=ContentKind.ARTICLE)
+    source_key = models.CharField(max_length=80, blank=True, editable=False)
+    source_url = models.URLField(max_length=500, blank=True, editable=False)
     slug = models.SlugField("Adresse courte", max_length=180)
     title = models.CharField("Titre", max_length=200)
     summary = models.CharField("Résumé", max_length=400, blank=True)
-    body = models.TextField("Texte", max_length=30000)
+    body = models.TextField("Texte", max_length=30000, blank=True)
     state = models.CharField("État", max_length=12, choices=State.choices, default=State.DRAFT)
     author = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="Auteur", on_delete=models.PROTECT, related_name="authored_content")
     approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="Validé par", null=True, blank=True, on_delete=models.PROTECT, related_name="approved_content")
@@ -67,12 +94,21 @@ class Content(models.Model):
         verbose_name = "contenu"
         verbose_name_plural = "Contenus"
         constraints = [
+            models.UniqueConstraint(fields=["municipality", "source_key"], condition=~models.Q(source_key=""), name="unique_municipal_source"),
             models.UniqueConstraint(fields=["municipality", "section", "slug"], condition=models.Q(state="published"), name="unique_published_slug"),
             models.UniqueConstraint(fields=["municipality", "section", "slug"], condition=models.Q(state__in=["draft", "review"]), name="unique_working_slug"),
         ]
         permissions = [("publish_content", "Peut valider et publier"), ("review_content", "Peut soumettre en relecture")]
     def __str__(self):
         return self.title
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        super().clean()
+        if self.kind in KIND_SECTION and self.section != KIND_SECTION[self.kind]:
+            raise ValidationError({"section": "La rubrique doit correspondre au type de fiche."})
+        if self.kind == ContentKind.ARTICLE and not self.body:
+            raise ValidationError({"body": "Le texte est requis pour un article."})
 
 class CitizenCase(models.Model):
     class Kind(models.TextChoices):
@@ -113,3 +149,6 @@ class RateBucket(models.Model):
     key = models.CharField(max_length=64, primary_key=True)
     count = models.PositiveIntegerField(default=0)
     expires_at = models.DateTimeField(db_index=True)
+
+# Enregistre les fiches spécialisées auprès de Django.
+from . import record_models  # noqa: E402,F401

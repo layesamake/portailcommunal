@@ -6,7 +6,8 @@ from django.utils import timezone
 from django.urls import reverse
 from urllib.parse import urlencode
 from django_otp.admin import OTPAdminSite
-from .models import Municipality, StaffProfile, Content, CitizenCase, AuditEvent, Section
+from .models import Municipality, StaffProfile, Content, CitizenCase, AuditEvent, Section, ContentKind, KIND_SECTION
+from .record_models import DETAIL_MODELS, ServiceDetails
 
 class MunicipalAdminSite(OTPAdminSite):
     index_template = "admin/municipal_index.html"
@@ -24,7 +25,11 @@ def section_links(can_view, can_add):
     adding = reverse("municipal_admin:portal_content_add")
     return [{"label": label,
              "list_url": listing + "?" + urlencode({"section__exact": value}) if can_view else "",
-             "add_url": adding + "?" + urlencode({"section": value}) if can_add else ""}
+             "add_url": adding + "?" + urlencode({"section": value}) if can_add else "",
+             "types": [{"label": ContentKind(kind).label,
+                        "list_url": listing + "?" + urlencode({"kind__exact": kind}) if can_view else "",
+                        "add_url": adding + "?" + urlencode({"section": value, "kind": kind}) if can_add else ""}
+                       for kind, section in KIND_SECTION.items() if section == value]}
             for value, label in Section.choices] if can_view or can_add else []
 
 site = MunicipalAdminSite(name="municipal_admin")
@@ -64,14 +69,61 @@ class ScopedAdmin(admin.ModelAdmin):
     def get_exclude(self, request, obj=None):
         return () if request.user.is_superuser else ("municipality",)
 
+class DetailsInline(admin.StackedInline):
+    extra = 1
+    min_num = 1
+    max_num = 1
+    validate_min = True
+    can_delete = False
+    def has_add_permission(self, request, obj=None):
+        return request.user.has_perm("portal.change_content" if obj else "portal.add_content")
+    def has_change_permission(self, request, obj=None):
+        return request.user.has_perm("portal.change_content")
+    def has_view_permission(self, request, obj=None):
+        return request.user.has_perm("portal.view_content") or request.user.has_perm("portal.change_content")
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "service":
+            object_id = getattr(request.resolver_match, "kwargs", {}).get("object_id")
+            scope = Content.objects.filter(pk=object_id).values_list("municipality_id", flat=True).first() if object_id else None
+            if not scope and request.method == "POST" and request.user.is_superuser:
+                scope = request.POST.get("municipality") or None
+            if not scope and request.user.is_superuser:
+                scope = request.GET.get("municipality") or None
+                if not scope:
+                    ids = list(Municipality.objects.filter(active=True).values_list("pk", flat=True)[:2])
+                    scope = ids[0] if len(ids) == 1 else None
+            if not scope and not request.user.is_superuser:
+                scope = municipality_id(request.user)
+            kwargs["queryset"] = ServiceDetails.objects.filter(content__municipality_id=scope) if scope else ServiceDetails.objects.none()
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
+DETAIL_INLINES = {
+    model: type(model.__name__ + "Inline", (DetailsInline,), {"model": model})
+    for model in set(DETAIL_MODELS.values())
+}
+
 @admin.register(Content, site=site)
 class ContentAdmin(ScopedAdmin):
     change_list_template = "admin/municipal_content_list.html"
-    list_display = ("title", "section", "state", "updated_at")
-    list_filter = ("section", "state")
+    list_display = ("title", "kind", "section", "state", "updated_at")
+    list_filter = ("section", "kind", "state")
     search_fields = ("title", "slug")
-    readonly_fields = ("state", "author", "approved_by", "published_at", "updated_at")
+    readonly_fields = ("state", "author", "approved_by", "published_at", "updated_at", "source_key", "source_url")
     actions = ("submit_review", "return_draft", "publish", "archive", "new_revision")
+    def get_readonly_fields(self, request, obj=None):
+        return self.readonly_fields + ("kind",) if obj else tuple(
+            name for name in self.readonly_fields if name not in ("source_key", "source_url"))
+    def get_changeform_initial_data(self, request):
+        initial = super().get_changeform_initial_data(request)
+        if request.user.is_superuser and not initial.get("municipality"):
+            ids = list(Municipality.objects.filter(active=True).values_list("pk", flat=True)[:2])
+            if len(ids) == 1:
+                initial["municipality"] = ids[0]
+        return initial
+    def get_inlines(self, request, obj=None):
+        kind = obj.kind if obj else (request.POST.get("kind") if request.method == "POST" else request.GET.get("kind"))
+        model = DETAIL_MODELS.get(kind)
+        return [DETAIL_INLINES[model]] if model else []
     def changelist_view(self, request, extra_context=None):
         context = dict(extra_context or {})
         context["municipal_sections"] = section_links(self.has_view_or_change_permission(request), self.has_add_permission(request))
@@ -154,8 +206,14 @@ class ContentAdmin(ScopedAdmin):
         for obj in queryset.filter(state=Content.State.PUBLISHED):
             try:
                 with transaction.atomic():
-                    rev = Content.objects.create(municipality=obj.municipality, section=obj.section, slug=obj.slug,
+                    rev = Content.objects.create(municipality=obj.municipality, section=obj.section, kind=obj.kind, slug=obj.slug,
                         title=obj.title, summary=obj.summary, body=obj.body, author=request.user)
+                    model = DETAIL_MODELS.get(obj.kind)
+                    if model:
+                        details = model.objects.filter(content=obj).first()
+                        if details:
+                            values = {f.attname: getattr(details, f.attname) for f in model._meta.fields if f.name != "content"}
+                            model.objects.create(content=rev, **values)
                     record(request.user, obj.municipality_id, "content.revision", rev.pk)
             except IntegrityError:
                 self.message_user(request, "Une version de travail existe déjà.", messages.WARNING)
