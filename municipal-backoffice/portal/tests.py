@@ -373,6 +373,18 @@ class MunicipalSecurityTests(TestCase):
             slug=self.content.slug, state=Content.State.DRAFT)
         self.assertEqual(client.get(f"/admin/portal/content/{draft.pk}/change/").status_code, 200)
 
+    @override_settings(PRODUCTION=False, SECURE_SSL_REDIRECT=False)
+    def test_clicking_published_content_opens_an_automatic_editable_revision(self):
+        self.content.state = Content.State.PUBLISHED
+        self.content.published_at = timezone.now()
+        self.content.save()
+        client = self.verified_client(self.editor, TOTPDevice.objects.create(user=self.editor, confirmed=True))
+        response = client.get(f"/admin/portal/content/{self.content.pk}/change/")
+        self.assertEqual(response.status_code, 302)
+        draft = Content.objects.get(municipality=self.a, section=self.content.section,
+            slug=self.content.slug, state=Content.State.DRAFT)
+        self.assertEqual(response.url, f"/admin/portal/content/{draft.pk}/change/")
+
     def test_author_can_publish_draft_directly_with_publication_permission(self):
         self.content.author = self.validator
         self.content.state = Content.State.DRAFT

@@ -352,9 +352,37 @@ class ContentAdmin(ScopedAdmin):
                 return data
         return ScopedContentForm
     def has_change_permission(self, request, obj=None):
+        if obj and obj.state == Content.State.PUBLISHED:
+            return self.has_add_permission(request) and self.get_queryset(request).filter(pk=obj.pk).exists()
         if obj and obj.state != Content.State.DRAFT:
             return False
         return super().has_change_permission(request, obj)
+
+    def _create_revision(self, obj, user):
+        existing = Content.objects.filter(municipality=obj.municipality, section=obj.section,
+            slug=obj.slug, state=Content.State.DRAFT).first()
+        if existing:
+            return existing, False
+        with transaction.atomic():
+            rev = Content.objects.create(municipality=obj.municipality, section=obj.section, kind=obj.kind,
+                slug=obj.slug, title=obj.title, summary=obj.summary, body=obj.body, author=user)
+            model = DETAIL_MODELS.get(obj.kind)
+            if model:
+                details = model.objects.filter(content=obj).first()
+                if details:
+                    values = {f.attname: getattr(details, f.attname) for f in model._meta.fields if f.name != "content"}
+                    model.objects.create(content=rev, **values)
+            record(user, obj.municipality_id, "content.revision", rev.pk)
+        return rev, True
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        obj = self.get_queryset(request).filter(pk=object_id).first()
+        if obj and obj.state == Content.State.PUBLISHED and self.has_add_permission(request):
+            revision, created = self._create_revision(obj, request.user)
+            if created:
+                self.message_user(request, "Une nouvelle version a été créée. Vous pouvez maintenant la modifier.", messages.SUCCESS)
+            return redirect(reverse("municipal_admin:portal_content_change", args=[revision.pk]))
+        return super().change_view(request, object_id, form_url, extra_context)
     def save_model(self, request, obj, form, change):
         if not change:
             obj.author = request.user
@@ -422,17 +450,8 @@ class ContentAdmin(ScopedAdmin):
         created = 0
         for obj in queryset.filter(state=Content.State.PUBLISHED):
             try:
-                with transaction.atomic():
-                    rev = Content.objects.create(municipality=obj.municipality, section=obj.section, kind=obj.kind, slug=obj.slug,
-                        title=obj.title, summary=obj.summary, body=obj.body, author=request.user)
-                    model = DETAIL_MODELS.get(obj.kind)
-                    if model:
-                        details = model.objects.filter(content=obj).first()
-                        if details:
-                            values = {f.attname: getattr(details, f.attname) for f in model._meta.fields if f.name != "content"}
-                            model.objects.create(content=rev, **values)
-                    record(request.user, obj.municipality_id, "content.revision", rev.pk)
-                    created += 1
+                _revision, was_created = self._create_revision(obj, request.user)
+                created += int(was_created)
             except IntegrityError:
                 self.message_user(request, "Une version de travail existe déjà.", messages.WARNING)
         if created:
