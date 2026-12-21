@@ -2,6 +2,7 @@ import uuid
 import secrets
 from django.conf import settings
 from django.core.validators import RegexValidator
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
@@ -33,6 +34,35 @@ class MunicipalityDomain(models.Model):
         super().clean()
         if self.active and not self.verified:
             raise ValidationError("Vérifiez la propriété du domaine avant son activation.")
+
+
+class NavigationItem(models.Model):
+    municipality = models.ForeignKey(Municipality, verbose_name="Commune", on_delete=models.PROTECT,
+        related_name="navigation_items")
+    label = models.CharField("Libellé", max_length=60)
+    path = models.CharField("Destination", max_length=255,
+        help_text="Chemin du portail, par exemple /mairie/ ou /recherche/?q=budget.")
+    position = models.PositiveSmallIntegerField("Ordre", default=100)
+    visible = models.BooleanField("Visible", default=True)
+    prominent = models.BooleanField("Afficher en bouton", default=False)
+
+    class Meta:
+        verbose_name = "élément de navigation"
+        verbose_name_plural = "Navigation"
+        ordering = ("position", "pk")
+
+    def __str__(self):
+        return self.label
+
+    def clean(self):
+        super().clean()
+        value = self.path or ""
+        path_only = value.split("?", 1)[0].split("#", 1)[0].rstrip("/")
+        if (not value.startswith("/") or value.startswith("//") or "\\" in value
+                or any(ord(char) < 32 or char.isspace() for char in value)
+                or path_only in ("/admin", "/plateforme")
+                or path_only.startswith(("/admin/", "/plateforme/"))):
+            raise ValidationError({"path": "Saisissez un chemin interne au portail commençant par /, sans espace ni domaine."})
 
 class StaffProfile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)

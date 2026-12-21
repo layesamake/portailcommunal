@@ -32,6 +32,8 @@ Dans les champs de texte enrichi, le bouton Image ouvre la médiathèque de la c
 
 Les contenus publiés apparaissent immédiatement dans `/publications/`. Le registre public affiche les six rubriques, permet de rechercher sans tenir compte des accents dans les titres, résumés et textes, et répartit les résultats sur plusieurs pages. Chaque fiche possède sa page détaillée. Les résultats restent limités à la commune du domaine visité.
 
+La rubrique **Navigation** de `/admin/` permet de modifier le menu public de chaque commune : libellé, chemin interne, ordre, visibilité et présentation en bouton. Les changements sont journalisés. Les comptes habilités peuvent utiliser le rôle `Gestionnaire de navigation` ; le super administrateur y accède également. Le portail charge les liens visibles depuis `/publications/navigation/` et conserve son menu initial si le service est indisponible. Les destinations externes et les chemins vers l’administration sont refusés.
+
 ## Publication du portail
 
 Le flux public `/api/publications/` contient uniquement les versions publiées de la commune configurée. Depuis la racine du portail Astro, définir `MUNICIPAL_FEED_URL` sur l’URL HTTPS de ce flux, puis exécuter

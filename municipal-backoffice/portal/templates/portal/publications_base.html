@@ -25,6 +25,7 @@
     .site-links { display:flex; flex-wrap:wrap; gap:8px 22px; font-size:.9rem; font-weight:650; }
     .site-links a { text-decoration:none; }
     .site-links a:hover, .site-links a[aria-current=page] { color:var(--navy); text-decoration:underline; text-underline-offset:5px; }
+    .site-links .nav-action { background:var(--gold); color:var(--dark); padding:7px 12px; border-radius:999px; }
     .hero { background:var(--dark); color:#e4edf3; border-bottom:5px solid var(--gold); padding:46px 0 52px; }
     .hero a { color:#e4edf3; }
     .hero h1 { max-width:850px; color:#fff; font-size:clamp(2rem,4vw,3.35rem); letter-spacing:-.045em; line-height:1.15; margin:13px 0 12px; }
@@ -82,8 +83,9 @@
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
   <div class="utility"><div class="wrap"><span>Portail officiel de la commune</span><a href="/contact/">Contact et horaires</a></div></div>
-  <header class="site-head"><div class="wrap"><a class="brand" href="/"><small>Portail municipal</small><strong>{{ municipality.name }}</strong></a><nav class="site-links" aria-label="Navigation principale"><a href="/">Accueil</a><a href="{% url 'publication-list' %}" aria-current="page">Publications</a><a href="/citoyen/">Espace citoyen</a></nav></div></header>
+  <header class="site-head"><div class="wrap"><a class="brand" href="/"><small>Portail municipal</small><strong>{{ municipality.name }}</strong></a><nav id="primary-navigation" class="site-links" aria-label="Navigation principale"><a href="/">Accueil</a><a href="{% url 'publication-list' %}" aria-current="page">Publications</a><a href="/citoyen/">Espace citoyen</a></nav></div></header>
   <main id="contenu">{% block main %}{% endblock %}</main>
   <footer class="foot"><div class="wrap"><span>{{ municipality.name }} · Informations publiées sous sa responsabilité.</span><a href="/">Retour au portail</a></div></footer>
+  <script src="/navigation.js" defer></script>
 </body>
 </html>

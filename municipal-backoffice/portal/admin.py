@@ -7,7 +7,7 @@ from django.utils import timezone
 from django.urls import reverse
 from urllib.parse import urlencode
 from django_otp.admin import OTPAdminSite
-from .models import Municipality, MunicipalityDomain, StaffProfile, Content, CitizenCase, AuditEvent, Section, ContentKind, KIND_SECTION
+from .models import Municipality, MunicipalityDomain, StaffProfile, Content, CitizenCase, AuditEvent, NavigationItem, Section, ContentKind, KIND_SECTION
 from .record_models import DETAIL_MODELS, ServiceDetails
 from .rich_text import RichTextFormField, RichTextWidget
 
@@ -24,6 +24,9 @@ class MunicipalAdminSite(OTPAdminSite):
         can_view = content_admin.has_view_or_change_permission(request)
         can_add = content_admin.has_add_permission(request)
         context["municipal_sections"] = section_links(can_view, can_add, request=request)
+        navigation_admin = self._registry[NavigationItem]
+        context["municipal_navigation_url"] = (reverse("municipal_admin:portal_navigationitem_changelist")
+            if navigation_admin.has_view_or_change_permission(request) else "")
         municipalities = Municipality.objects.filter(active=True)
         if not request.user.is_superuser:
             municipalities = municipalities.filter(pk=municipality_id(request.user))
@@ -36,7 +39,7 @@ class MunicipalAdminSite(OTPAdminSite):
                 context["site_url"] = "https://" + hostname
         context["municipal_registers"] = [
             model for app in context["available_apps"] for model in app["models"]
-            if model["object_name"] != "Content" and model.get("admin_url")
+            if model["object_name"] not in ("Content", "NavigationItem") and model.get("admin_url")
         ]
         return context
 
@@ -131,6 +134,39 @@ class ScopedAdmin(admin.ModelAdmin):
         return False
     def get_exclude(self, request, obj=None):
         return () if request.user.is_superuser else ("municipality",)
+
+
+@admin.register(NavigationItem, site=site)
+class NavigationAdmin(ScopedAdmin):
+    list_display = ("label", "path", "position", "visible", "prominent")
+    list_editable = ("position", "visible", "prominent")
+    list_filter = ("visible",)
+    search_fields = ("label", "path")
+    ordering = ("position", "pk")
+    fieldsets = (("Lien du menu", {"fields": ("municipality", "label", "path", "position", "visible", "prominent")}),)
+
+    def get_fieldsets(self, request, obj=None):
+        fields = ("municipality", "label", "path", "position", "visible", "prominent")
+        if not request.user.is_superuser:
+            fields = tuple(field for field in fields if field != "municipality")
+        return (("Lien du menu", {"fields": fields}),)
+
+    def get_readonly_fields(self, request, obj=None):
+        return ("municipality",) if obj and request.user.is_superuser else ()
+
+    def has_view_permission(self, request, obj=None):
+        return (not obj or request.user.is_superuser or obj.municipality_id == municipality_id(request.user)) \
+            and super().has_view_permission(request, obj)
+
+    def has_change_permission(self, request, obj=None):
+        return (not obj or request.user.is_superuser or obj.municipality_id == municipality_id(request.user)) \
+            and super().has_change_permission(request, obj)
+
+    def save_model(self, request, obj, form, change):
+        if not request.user.is_superuser:
+            obj.municipality_id = municipality_id(request.user)
+        super().save_model(request, obj, form, change)
+        record(request.user, obj.municipality_id, "navigation.update" if change else "navigation.create", obj.pk)
 
 class DetailsInline(admin.StackedInline):
     extra = 1
@@ -288,6 +324,7 @@ class ContentAdmin(ScopedAdmin):
             self.message_user(request, f"{skipped} contenu(s) déjà publié(s) ou archivé(s) ignoré(s).", messages.WARNING)
     @admin.action(description="Créer une nouvelle version", permissions=["add"])
     def new_revision(self, request, queryset):
+        created = 0
         for obj in queryset.filter(state=Content.State.PUBLISHED):
             try:
                 with transaction.atomic():
@@ -300,8 +337,11 @@ class ContentAdmin(ScopedAdmin):
                             values = {f.attname: getattr(details, f.attname) for f in model._meta.fields if f.name != "content"}
                             model.objects.create(content=rev, **values)
                     record(request.user, obj.municipality_id, "content.revision", rev.pk)
+                    created += 1
             except IntegrityError:
                 self.message_user(request, "Une version de travail existe déjà.", messages.WARNING)
+        if created:
+            self.message_user(request, f"{created} nouvelle(s) version(s) créée(s) en brouillon. Ouvrez le brouillon pour modifier le contenu.", messages.SUCCESS)
 
 @admin.register(CitizenCase, site=site)
 class CaseAdmin(ScopedAdmin):

@@ -27,6 +27,12 @@
     {% include 'admin/municipal_sections.html' %}
   </section>
   {% endif %}
+  {% if municipal_navigation_url %}
+  <section class="municipal-section-panel" aria-labelledby="navigation-heading">
+    <div class="municipal-section-heading"><h2 id="navigation-heading">Navigation du portail</h2><p>Réglez les libellés, destinations, ordre et visibilité du menu public.</p></div>
+    <a class="municipal-button municipal-button-light" href="{{ municipal_navigation_url }}">Gérer le menu <span aria-hidden="true">↗</span></a>
+  </section>
+  {% endif %}
   {% if content_listing %}
   <section class="municipal-recent" aria-labelledby="recent-heading">
     <div class="municipal-section-heading"><h2 id="recent-heading">Dernières modifications</h2><a href="{{ content_listing }}">Voir le registre complet</a></div>

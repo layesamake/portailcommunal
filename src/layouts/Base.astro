@@ -36,5 +36,6 @@ const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true';
     <Header currentPath={Astro.url.pathname} />
     <main id="contenu"><slot /></main>
     <Footer />
+    <script is:inline src="/navigation.js" defer></script>
   </body>
 </html>

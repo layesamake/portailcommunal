@@ -176,3 +176,19 @@ test('la recherche permet de filtrer les résultats par type', async ({ page }) 
   await page.getByLabel(/Filtrer par type de contenu/i).selectOption('Élu municipal');
   await expect(page.locator('#portal-search-status')).toContainText(/résultat/i);
 });
+
+test('le menu public suit les liens visibles définis par la mairie', async ({ page }) => {
+  await page.route('**/publications/navigation/', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ configured: true, items: [
+      { label: 'Accueil', path: '/', prominent: false },
+      { label: 'Nous contacter', path: '/contact/', prominent: true },
+    ] }),
+  }));
+  await page.goto('/');
+  const menu = page.locator('#primary-navigation');
+  await expect(menu.locator('a')).toHaveCount(2);
+  await expect(menu.getByRole('link', { name: 'Nous contacter' })).toHaveClass(/nav-action/);
+  await expect(menu.getByRole('link', { name: 'Accueil' })).toHaveAttribute('aria-current', 'page');
+});

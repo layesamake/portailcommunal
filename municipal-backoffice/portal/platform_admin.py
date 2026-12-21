@@ -6,6 +6,7 @@ from django.utils.html import format_html
 from django_otp.admin import OTPAdminSite, OTPAdminAuthenticationForm
 from .models import Municipality, MunicipalityDomain, StaffProfile, AuditEvent
 from .rich_text import RichTextFormField, RichTextWidget
+from .navigation import ensure_default_navigation
 
 class PlatformLoginForm(OTPAdminAuthenticationForm):
     def confirm_login_allowed(self, user):
@@ -39,6 +40,8 @@ class MunicipalityAdmin(NoDeleteAdmin):
     search_fields = ("name", "slug")
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
+        if not change:
+            ensure_default_navigation(obj)
         self.log_change_event(request, obj, "platform.municipality.update" if change else "platform.municipality.create", obj.pk)
 
 @admin.register(MunicipalityDomain, site=platform_site)

@@ -15,6 +15,10 @@
     </details>
   {% endfor %}
   {% endif %}
+  {% if municipal_navigation_url %}
+  <div class="municipal-nav-label">Configuration du portail</div>
+  <a class="municipal-nav-home{% if '/navigationitem/' in request.path %} is-active{% endif %}" href="{{ municipal_navigation_url }}"{% if '/navigationitem/' in request.path %} aria-current="page"{% endif %}>{% include "admin/municipal_icon.html" with icon="NavigationItem" only %}Navigation</a>
+  {% endif %}
   {% if municipal_registers %}
   <div class="municipal-nav-label">Suivi et gestion</div>
   {% for model in municipal_registers %}

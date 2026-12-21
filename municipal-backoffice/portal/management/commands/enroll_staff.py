@@ -12,6 +12,7 @@ ROLES = {
     "Validateur": ["view_content", "publish_content"],
     "Agent de dossiers": ["view_citizencase", "change_citizencase"],
     "Auditeur": ["view_auditevent", "view_content"],
+    "Gestionnaire de navigation": ["view_navigationitem", "add_navigationitem", "change_navigationitem"],
 }
 
 class Command(BaseCommand):
@@ -34,6 +35,9 @@ class Command(BaseCommand):
         user.set_password(password)
         with transaction.atomic():
             municipality, _ = Municipality.objects.get_or_create(slug=options["municipality"], defaults={"name": options["name"]})
+            if not municipality.navigation_items.exists():
+                from portal.navigation import ensure_default_navigation
+                ensure_default_navigation(municipality)
             user.save()
             StaffProfile.objects.create(user=user, municipality=municipality)
             group, _ = Group.objects.get_or_create(name=options["role"])

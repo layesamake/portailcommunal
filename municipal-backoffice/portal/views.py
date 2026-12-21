@@ -19,7 +19,7 @@ from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_safe, require_http_methods, require_POST
 import unicodedata
-from .models import Municipality, Content, CitizenCase, AuditEvent, Section
+from .models import Municipality, Content, CitizenCase, AuditEvent, NavigationItem, Section
 from .record_models import public_details
 from .rich_text import rich_api_value
 
@@ -36,6 +36,15 @@ def publications(request):
     response = JsonResponse({"publications": data})
     response["Cache-Control"] = "public, max-age=60"
     return response
+
+
+@require_safe
+def navigation_menu(request):
+    rows = NavigationItem.objects.filter(municipality=request.municipality)
+    configured = rows.exists()
+    items = [{"label": item.label, "path": item.path, "prominent": item.prominent}
+             for item in rows.filter(visible=True).order_by("position", "pk")]
+    return JsonResponse({"configured": configured, "items": items})
 
 def normalized_search(value):
     return "".join(char for char in unicodedata.normalize("NFKD", value.casefold())

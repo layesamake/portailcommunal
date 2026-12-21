@@ -14,7 +14,7 @@ from io import BytesIO
 from tempfile import TemporaryDirectory
 from PIL import Image
 from django.core.files.uploadedfile import SimpleUploadedFile
-from .models import Municipality, MunicipalityDomain, StaffProfile, Content, CitizenCase, AuditEvent, MediaAsset
+from .models import Municipality, MunicipalityDomain, StaffProfile, Content, CitizenCase, AuditEvent, MediaAsset, NavigationItem
 from .record_models import ServiceDetails, ProcedureDetails
 from .rich_text import RichTextFormField, RICH_MARKER, display_rich
 
@@ -61,6 +61,46 @@ class MunicipalSecurityTests(TestCase):
         response = client.get("/admin/portal/content/?section__exact=services")
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Mairie</a>", html=False)
+
+    @override_settings(PRODUCTION=False, SECURE_SSL_REDIRECT=False)
+    def test_navigation_admin_is_scoped_and_validates_destinations(self):
+        self.assertEqual(NavigationItem.objects.filter(municipality=self.a).count(), 10)
+        other = NavigationItem.objects.create(municipality=self.b, label="Autre commune",
+            path="/autre/", position=5)
+        permissions = Permission.objects.filter(content_type__app_label="portal",
+            codename__in=["view_navigationitem", "add_navigationitem", "change_navigationitem"])
+        self.editor.user_permissions.add(*permissions)
+        client = self.verified_client(self.editor, TOTPDevice.objects.create(user=self.editor, confirmed=True))
+        dashboard = client.get("/admin/")
+        self.assertContains(dashboard, "Gérer le menu")
+        listing = client.get("/admin/portal/navigationitem/")
+        self.assertEqual(listing.status_code, 200)
+        self.assertNotContains(listing, "Autre commune")
+        response = client.post("/admin/portal/navigationitem/add/", {
+            "municipality": self.b.pk, "label": "Bibliothèque", "path": "/bibliotheque/",
+            "position": 55, "visible": "on"})
+        self.assertEqual(response.status_code, 302)
+        item = NavigationItem.objects.get(label="Bibliothèque")
+        self.assertEqual(item.municipality_id, self.a.pk)
+        self.assertNotEqual(client.get(f"/admin/portal/navigationitem/{other.pk}/change/").status_code, 200)
+        self.assertEqual(client.post("/admin/portal/navigationitem/add/", {
+            "label": "Lien dangereux", "path": "//exemple.org/", "position": 60,
+            "visible": "on"}).status_code, 200)
+        self.assertFalse(NavigationItem.objects.filter(label="Lien dangereux").exists())
+        self.assertTrue(AuditEvent.objects.filter(action="navigation.create", object_ref=str(item.pk)).exists())
+
+    @override_settings(ALLOWED_HOSTS=["*"], PRODUCTION=False, SECURE_SSL_REDIRECT=False)
+    def test_navigation_feed_is_public_and_tenant_scoped(self):
+        MunicipalityDomain.objects.create(municipality=self.b, hostname="ville.example.org", verified=True, active=True)
+        NavigationItem.objects.create(municipality=self.b, label="Accueil autre", path="/", position=10)
+        NavigationItem.objects.create(municipality=self.b, label="Caché", path="/cache/", position=20, visible=False)
+        local = self.client.get("/publications/navigation/").json()
+        self.assertTrue(local["configured"])
+        self.assertIn("Accueil", [item["label"] for item in local["items"]])
+        self.assertNotIn("Accueil autre", [item["label"] for item in local["items"]])
+        other = self.client.get("/publications/navigation/", HTTP_HOST="ville.example.org").json()
+        self.assertEqual([item["label"] for item in other["items"]], ["Accueil autre"])
+        self.assertEqual(self.client.head("/publications/navigation/").status_code, 200)
 
     def test_dashboard_counts_navigation_and_rich_editor(self):
         device = TOTPDevice.objects.create(user=self.editor, confirmed=True)
@@ -290,6 +330,21 @@ class MunicipalSecurityTests(TestCase):
         self.assertTrue(AuditEvent.objects.filter(action="content.publish").exists())
         self.other.refresh_from_db()
         self.assertEqual(self.other.title, "Secret")
+
+    @override_settings(PRODUCTION=False, SECURE_SSL_REDIRECT=False)
+    def test_published_content_can_be_revised_from_the_list(self):
+        self.content.state = Content.State.PUBLISHED
+        self.content.published_at = timezone.now()
+        self.content.save()
+        client = self.verified_client(self.editor, TOTPDevice.objects.create(user=self.editor, confirmed=True))
+        listing = client.get("/admin/portal/content/")
+        self.assertContains(listing, "Modifier un contenu")
+        response = client.post("/admin/portal/content/", {
+            "action": "new_revision", "_selected_action": [self.content.pk]})
+        self.assertEqual(response.status_code, 302)
+        draft = Content.objects.get(municipality=self.a, section=self.content.section,
+            slug=self.content.slug, state=Content.State.DRAFT)
+        self.assertEqual(client.get(f"/admin/portal/content/{draft.pk}/change/").status_code, 200)
 
     def test_author_can_publish_draft_directly_with_publication_permission(self):
         self.content.author = self.validator
